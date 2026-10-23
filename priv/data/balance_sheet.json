@@ -8,7 +8,8 @@
     "4220000:8220000:current_bi_accounts",
     "4220000:8220000:current_other_bank_accounts",
     "4220000:5220000:deposits_clearing_and_settlement",
-    "factset:cash_only"
+    "factset:cash_only",
+    "factset:cash_generic"
   ],
   "short_term_investment": [
     "guarantees",
@@ -26,6 +27,7 @@
     "6220000:investments_income",
     "8220000:financial_assets_pnl",
     "factset:cash_st",
+    "factset:secs_oth",
     "factset:-cash_only"
   ],
   "account_receivable": [
@@ -55,7 +57,8 @@
     "6220000:reinsurance_receivables",
     "6220000:coinsurance_receivables",
     "6220000:retrocession_receivables",
-    "factset:receiv_tot"
+    "factset:receiv_tot",
+    "factset:receiv_int"
   ],
   "inventories": [
     "1210000:2210000:3210000:total_current_inventories",
@@ -134,6 +137,7 @@
   ],
   "deferred_tax_assets": [
     "deferred_tax_assets",
+    "factset:dfd_tax",
     "factset:dfd_tax_db"
   ],
   "long_term_investment": [
@@ -149,6 +153,7 @@
     "6220000:retrocession_assets",
     "1210000:2210000:3210000:4220000:5220000:post_employment_benefits",
     "1210000:2210000:3210000:non_current_restricted_funds",
+    "factset:invest_lt_oth",
     "factset:invest_adv"
   ],
   "long_term_receivables": [
@@ -169,7 +174,7 @@
     "4220000:8220000:other_financial_assets",
     "4220000:8220000:muradhabah_financing",
     "4220000:5220000:6220000:8220000:other_assets",
-    "factset:invest_oth"
+    "factset:assets_oth_tang"
   ],
   "total_assets": [
     "total_assets",
@@ -241,7 +246,7 @@
     "6220000:premium_deposists",
     "6220000:ujrah_liabilities",
     "8220000:due_to_stockholders",
-    "factset:debt_st"
+    "factset:debt_st_tot"
   ],
   "other_current_liabilities": [
     "1210000:2210000:3210000:other_current_liabilities",
@@ -251,7 +256,7 @@
     "4220000:sharia_deposits",
     "4220000:5220000:6220000:8220000:accrued_expenses",
     "8220000:other_finance_liabilities",
-    "factset:liabs_curr_misc"
+    "factset:-"
   ],
   "total_current_liabilities": [
     "1210000:2210000:3210000:total_current_liabilities",
@@ -285,9 +290,9 @@
     "5220000:6220000:sukuk",
     "5220000:medium_notes",
     "8220000:mudharabah_sukuk",
-    "factset:debt_lt"
+    "factset:debt_lt_tot"
   ],
-  "deferrred_tax_liabilities": [
+  "deferred_tax_liabilities": [
     "1210000:2210000:3210000:non_current_deferred_revenue",
     "4220000:5220000:6220000:8220000:contract_liabilities",
     "2210000:3210000:4220000:5220000:6220000:8220000:deferred_tax_liabilities",
@@ -303,13 +308,14 @@
     "4220000:5220000:6220000:8220000:other_liabilities",
     "4220000:6220000:liabilities_policyholder",
     "factset:liabs_oth_xdfd_rev",
+    "factset:debt_lt_xoper",
     "factset:ins_liabs_oth"
   ],
   "total_liabilities": [
     "total_liabilities",
     "4220000:total_syirkah_funds",
     "4220000:total_accoumulated_tabarru_funds",
-    "factset:CALCULATED{total_current_liabilities,long_term_debt,other_long_term_debt}"
+    "factset:CALCULATED{assets,-eq_tot}"
   ],
   "shareholders_equity_in_company": [
     "total_equity_to_owners",
@@ -326,5 +332,13 @@
   "total_liabilities_and_equity": [
     "total_liabilities_and_equity",
     "factset:liabs_shldrs_eq"
+  ],
+  "market_capital": [
+    "market_cap",
+    "factset:mkt_val_secs"
+  ],
+  "outstanding_shares": [
+    "outstanding_shares",
+    "factset:com_shs_out"
   ]
 }

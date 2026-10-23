@@ -9,14 +9,14 @@ defmodule MunchkinWeb.AnalysisTemplate do
 
   def update(assigns, socket) do
     assign(socket, assigns)
-    |> assign_new(:period_gap, fn -> 3 end)
+    |> assign_new(:period_gap, fn -> 11 end)
     |> assign_new(:current_year, fn -> Date.utc_today().year end)
     |> then(fn s ->
       ticker = s.assigns.ticker
       ey = s.assigns.current_year
       gap = s.assigns.period_gap
 
-      assign_async(s, :data_ref, fn -> get_fundamental_raw_data(ticker, ey, gap) end)
+      assign_async(s, [:data_ref, :last_trade_ref], fn -> get_async_data(ticker, ey - gap, ey) end)
     end)
     |> ok()
   end
@@ -32,18 +32,37 @@ defmodule MunchkinWeb.AnalysisTemplate do
     |> assign(:modes, available_modes())
   end
 
+  defp get_async_data(ticker, start_year, end_year) do
+    case get_fundamental_raw_data(ticker, start_year, end_year) do
+      {:ok, key} ->
+        _ =
+          Munchkin.Cache.get_or_update_with_ttl(
+            "last_trade_#{key}",
+            fn ->
+              {:ok, Munchkin.Inventory.get_last_trade_history(ticker)}
+            end,
+            :timer.minutes(5)
+          )
+
+        {:ok, %{data_ref: key, last_trade_ref: "last_trade_#{key}"}}
+
+      _ ->
+        {:error, %{data_ref: nil, last_trade_ref: nil}}
+    end
+  end
+
   defp get_fundamental_raw_data(ticker, start_year, end_year) do
     Munchkin.Cache.random_eval(
       fn ->
         Range.new(start_year, end_year)
         |> Enum.into([])
-        |> then(&Munchkin.Inventory.get_fundamental_data(ticker, &1))
+        |> then(&Munchkin.Inventory.get_fundamental_data(ticker, &1, ltm: true))
       end,
       :timer.minutes(5)
     )
     |> case do
-      {:ok, key} -> {:ok, %{data_ref: key}}
-      _ -> {:error, %{data_ref: nil}}
+      {:ok, key} = res when is_bitstring(key) -> res
+      _ -> {:error, nil}
     end
   end
 
@@ -60,6 +79,12 @@ defmodule MunchkinWeb.AnalysisTemplate do
         name: "corporate_action",
         label: gettext("Announcements"),
         module: MunchkinWeb.Analysis.Announcements
+      },
+      %{
+        id: 3,
+        name: "financials",
+        label: gettext("Valuation"),
+        module: MunchkinWeb.Analysis.Financial
       }
     ]
     |> Enum.sort_by(&Map.get(&1, :id))

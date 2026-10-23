@@ -1,0 +1,292 @@
+import { FundamentalData } from "../models";
+import { AssetData, CalculationData, CalculationSchema, DiscountedCashflowModelScore, LanguageTranslationSchema, PriceModelSchema, TransactionStateData, ValuationData } from "./data";
+import { KeyVal, NormalizedLabel } from "./general";
+
+export interface AssetProps {
+  id: number;
+  name: string;
+  address: string;
+  email: string;
+  industry: string;
+  subindustry?: string;
+  sector: string;
+  subsector?: string;
+  website?: string;
+  type_id?: KeyVal;
+}
+
+export interface ListItemProps {
+  key: string;
+  value: string;
+  icon?: string;
+}
+
+export interface ListProps {
+  id?: string;
+  title?: string;
+  items: Array<ListItemProps>;
+}
+
+export interface AnalyzeProps {
+  container: HTMLDivElement;
+  token: string;
+  socket: any;
+}
+
+export interface AnalyzeComponentProps {
+  data: ValuationData;
+  translation: LanguageTranslationSchema;
+  price: PriceModelSchema;
+  calculation: CalculationData;
+  calculationDispatch: Function;
+  active: string;
+}
+
+export interface TabProps {
+  id: string;
+  active: string;
+  items: Array<TabItemProps>;
+  onClick?: Function;
+  children: React.ReactNode;
+  type?: "plain" | "lift" | "border" | "box";
+}
+
+export interface TabItemProps extends NormalizedLabel {
+  activated?: string;
+  kind?: string;
+  background?: string;
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>;
+}
+
+export interface GeneralAssetProps {
+  data: AssetData;
+  translation: LanguageTranslationSchema;
+}
+
+export interface InputProps {
+  name: string;
+  label?: string;
+  id?: string;
+  type?: string;
+  options?: any;
+  required?: boolean;
+  autoComplete?: string;
+  step?: number;
+  min?: number;
+  max?: number;
+  defaultValue?: string | number;
+  disabled?: boolean;
+  onChange?: any;
+  loadOptions?: any;
+  placeholder?: any;
+  description?: string;
+}
+
+export interface LabelProps {
+  text: string;
+  id?: string;
+  required?: boolean;
+}
+
+export interface OptionProps {
+  label: string;
+  value: string;
+}
+
+export interface SelectProps {
+  id?: string;
+  required?: boolean;
+  label?: string;
+  className?: string;
+  multiple?: boolean;
+  name: string;
+  defaultValue?: string | number;
+  options: Array<OptionProps>;
+}
+
+export interface ValuationProps {
+  translation: LanguageTranslationSchema;
+  calculation: CalculationData;
+  dispatch: Function;
+  id: string;
+}
+
+export interface ValuationComponentProps {
+  active: string;
+  result: CalculationData;
+  dispatch: Function;
+  translation: LanguageTranslationSchema;
+}
+
+export interface StatementsProps {
+  data: Array<FundamentalData>;
+  translation: LanguageTranslationSchema;
+}
+
+export interface RawDataItemProps {
+  data: Array<Record<string, any>>;
+  translation: LanguageTranslationSchema;
+}
+
+export interface CollapsibleProps {
+  title: string;
+  children: React.ReactNode;
+}
+
+export interface RollingProps {
+  data: Array<Record<string, any>>;
+  type: string;
+  translation: LanguageTranslationSchema;
+}
+
+export interface RollingPeriodProps {
+  data: Array<Record<string, any>>;
+  title: string;
+}
+
+export interface CalculationPresentationProps<T> {
+  calculation: CalculationSchema<T>;
+  translation: LanguageTranslationSchema;
+  dispatch?: Function;
+}
+
+export interface CalculationPresentationLayoutProps<T> {
+  dispatch?: Function;
+  title: string;
+  description: string;
+  calculation: CalculationSchema<T>;
+  translation: LanguageTranslationSchema;
+  children: React.ReactNode;
+  form: React.ReactNode;
+  score?: React.ReactNode;
+}
+
+export interface ModelScoreProps {
+  translation: LanguageTranslationSchema;
+  types: Record<string, string>;
+  data: {
+    data: any[];
+    types: Record<string, string>;
+  } | any[];
+}
+
+export interface OverviewProps {
+  data: PriceModelSchema;
+  fundamental: FundamentalData[];
+  translation: LanguageTranslationSchema;
+}
+
+export interface OverviewStatementTableProps {
+  fundamental: FundamentalData[];
+  keys: string[];
+  type: string;
+  translation: LanguageTranslationSchema;
+}
+
+
+export interface TransactionProps {
+  socket: any;
+  container: HTMLElement;
+}
+
+export interface TransactionListProps {
+  type: string;
+  data: TransactionStateData;
+  loading: boolean;
+  languages: LanguageTranslationSchema;
+  setLoading: Function;
+  channel: any;
+}
+
+export type ButtonColor = "neutral" | "primary" | "secondary" | "info" | "accent" | "success" | "error" | "warning" | "normal";
+export type ButtonType = "button" | "reset" | "submit";
+export type ButtonKind = "soft" | "outline" | "dash" | "active" | "ghost" | "normal";
+export type DefaultSize = "xs" | "sm" | "md" | "lg" | "xl";
+
+export interface ButtonProps {
+  title: string | React.ReactNode;
+  color?: ButtonColor;
+  type?: ButtonType;
+  kind?: ButtonKind;
+  size?: DefaultSize;
+  onClick?: Function;
+}
+
+export interface DefaultModalProps {
+  id: string;
+  buttonColor?: string;
+  buttonType?: string;
+  closeTitle?: string;
+  exitButton?: boolean;
+  width?: DefaultSize;
+  children: React.ReactNode;
+}
+
+export interface DropdownItemProps {
+  name: string;
+  id: string;
+  onClick?: Function;
+}
+
+export interface DropdownProps {
+  title: string;
+  buttonColor?: string;
+  buttonType?: string;
+  children: React.ReactNode;
+}
+
+export interface CreateTransactionProps {
+  container: HTMLElement;
+  socket: any;
+}
+
+export interface BuyTransactionProps {
+  socket: any;
+  onSubmit: Function;
+  userId: string;
+}
+
+export interface TableColumn {
+  id?: string | number;
+  label: string;
+  renderCell: Function
+}
+
+export interface StatItemProps {
+  // title?: string;
+  // subtitle: string;
+  // value: string | number;
+  // description?: string;
+  background?: string;
+}
+
+export interface StatProps {
+  items: StatItemProps[]
+}
+
+export interface CalculationFormProps {
+  translation: LanguageTranslationSchema;
+  calculation: any;
+  dispatch?: Function;
+}
+
+export type NumberFormat =
+  | "currency"
+  | "whole"
+  | "percentage"
+  | "normal"
+
+export interface EvaluationItemPpops {
+  label: string;
+  value: string | number;
+  secondValue?: string | number;
+  expected?: string;
+  type?: NumberFormat;
+  bordered?: boolean;
+}
+
+export interface ModelInputProps {
+  translation: LanguageTranslationSchema;
+  data: any[];
+  types: Record<string, string>;
+}

@@ -40,7 +40,7 @@ defmodule Munchkin.Inventory do
   def get_asset(id, opts) when is_number(id) do
     repo = Keyword.get(opts, :repo, Munchkin.Repo)
 
-    query = from a in Asset, where: a.id == ^id, preload: [:tickers], limit: 1
+    query = from(a in Asset, where: a.id == ^id, preload: [:tickers], limit: 1)
 
     repo.one(query)
   end
@@ -56,13 +56,14 @@ defmodule Munchkin.Inventory do
         [ticker, exchange] = split_ticker_and_exchange(raw_id_or_ticker)
 
         ticker_query =
-          from t in AssetTicker,
+          from(t in AssetTicker,
             where: t.exchange == ^exchange and t.ticker == ^ticker,
             select: %{id: t.asset_id},
             limit: 1
+          )
 
         query =
-          from a in Asset, where: a.id == subquery(ticker_query), preload: [:tickers], limit: 1
+          from(a in Asset, where: a.id == subquery(ticker_query), preload: [:tickers], limit: 1)
 
         repo.one(query)
     end
@@ -74,15 +75,16 @@ defmodule Munchkin.Inventory do
     query =
       case Keyword.get(opts, :keyword) do
         kw when is_bitstring(kw) ->
-          from a in Asset,
+          from(a in Asset,
             join: t in AssetTicker,
             on: t.asset_id == a.id,
             preload: [:tickers],
             where: a.id in ^ids,
             where: ilike(a.name, ^"%#{kw}%") or ilike(t.ticker, ^"%#{kw}%")
+          )
 
         _ ->
-          from a in Asset, preload: [:tickers], where: a.id in ^ids
+          from(a in Asset, preload: [:tickers], where: a.id in ^ids)
       end
 
     repo.all(query)
@@ -95,22 +97,28 @@ defmodule Munchkin.Inventory do
       id = String.to_integer(ticker_or_id)
 
       query =
-        from a in Asset, where: a.id == ^id and a.type_id == :index, preload: [:tickers], limit: 1
+        from(a in Asset,
+          where: a.id == ^id and a.type_id == :index,
+          preload: [:tickers],
+          limit: 1
+        )
 
       repo.one(query)
     rescue
       ArgumentError ->
         ticker_query =
-          from t in AssetTicker,
+          from(t in AssetTicker,
             where: t.ticker == ^ticker_or_id,
             select: %{id: t.asset_id},
             limit: 1
+          )
 
         query =
-          from a in Asset,
+          from(a in Asset,
             where: a.id == subquery(ticker_query) and a.type_id == :index,
             preload: [:tickers],
             limit: 1
+          )
 
         repo.one(query)
     end
@@ -195,15 +203,17 @@ defmodule Munchkin.Inventory do
       query =
         case start_date do
           nil ->
-            from t in TradeHistory,
+            from(t in TradeHistory,
               where: t.asset_id == ^id,
               limit: ^limit,
               order_by: {:desc, :date}
+            )
 
           date ->
-            from t in TradeHistory,
+            from(t in TradeHistory,
               where: t.asset_id == ^id and t.date >= ^date,
               order_by: {:desc, :date}
+            )
         end
 
       case Keyword.get(opts, :output) do
@@ -221,9 +231,10 @@ defmodule Munchkin.Inventory do
         [ticker, exchange] = split_ticker_and_exchange(ticker_and_exchange)
 
         base_query =
-          from t in AssetTicker,
+          from(t in AssetTicker,
             where: t.exchange == ^exchange and t.ticker == ^ticker,
             limit: 1
+          )
 
         ticker_query =
           case type_id do
@@ -231,11 +242,12 @@ defmodule Munchkin.Inventory do
               from(b in base_query, select: %{id: b.asset_id})
 
             id ->
-              from b in base_query,
+              from(b in base_query,
                 join: a in Munchkin.Inventory.Asset,
                 on: a.id == b.asset_id,
                 where: a.type_id == ^id,
                 select: %{id: b.asset_id}
+              )
           end
 
         query =
@@ -248,9 +260,10 @@ defmodule Munchkin.Inventory do
               )
 
             date ->
-              from t in TradeHistory,
+              from(t in TradeHistory,
                 where: t.asset_id == subquery(ticker_query) and t.date >= ^date,
                 order_by: {:desc, :date}
+              )
           end
 
         case Keyword.get(opts, :output) do
@@ -273,7 +286,12 @@ defmodule Munchkin.Inventory do
     repo = Keyword.get(opts, :repo, Munchkin.Repo)
 
     query =
-      from t in TradeHistory, where: t.asset_id == ^asset_id, limit: 1, order_by: {:desc, :date}
+      from(t in TradeHistory,
+        where: t.asset_id == ^asset_id,
+        limit: 1,
+        order_by: {:desc, :date},
+        select: %{close: type(t.close, :integer), date: t.date, shares: type(t.shares, :integer)}
+      )
 
     repo.one(query)
   end
@@ -289,9 +307,10 @@ defmodule Munchkin.Inventory do
         [ticker, exchange] = split_ticker_and_exchange(ticker_or_id)
 
         base_query =
-          from t in AssetTicker,
+          from(t in AssetTicker,
             where: t.exchange == ^exchange and t.ticker == ^ticker,
             limit: 1
+          )
 
         ticker_query =
           case type_id do
@@ -299,18 +318,25 @@ defmodule Munchkin.Inventory do
               from(b in base_query, select: %{id: b.asset_id})
 
             id ->
-              from b in base_query,
+              from(b in base_query,
                 join: a in Munchkin.Inventory.Asset,
                 on: a.id == b.asset_id,
                 where: a.type_id == ^id,
                 select: %{id: b.asset_id}
+              )
           end
 
         query =
-          from t in TradeHistory,
+          from(t in TradeHistory,
             where: t.asset_id == subquery(ticker_query),
             limit: 1,
-            order_by: {:desc, :date}
+            order_by: {:desc, :date},
+            select: %{
+              close: type(t.close, :integer),
+              date: t.date,
+              shares: type(t.shares, :integer)
+            }
+          )
 
         repo.one(query)
     end
@@ -416,15 +442,16 @@ defmodule Munchkin.Inventory do
 
   def get_fundamental_by_periods(ticker_and_exchange, [_ | _] = given_periods, opts) do
     repo = Keyword.get(opts, :repo, Repo)
-    periods = parse_periods(given_periods)
+    periods = parse_periods(given_periods, opts)
 
     [ticker, exchange] = split_ticker_and_exchange(ticker_and_exchange)
 
     asset_query =
-      from a in AssetTicker,
+      from(a in AssetTicker,
         where: a.exchange == ^exchange and a.ticker == ^ticker,
         select: [:asset_id],
         limit: 1
+      )
 
     case Keyword.get(opts, :ref_id) do
       nil ->
@@ -449,13 +476,14 @@ defmodule Munchkin.Inventory do
   def get_fundamental_by_periods(ticker, period, opts),
     do: get_fundamental_by_periods(ticker, [period], opts)
 
-  defp parse_periods([_ | _] = list) do
-    Enum.map(list, &parse_periods/1)
+  defp parse_periods([_ | _] = list, opts) do
+    Enum.map(list, &parse_periods(&1, opts))
     |> :lists.flatten()
   end
 
-  defp parse_periods(p) when is_number(p) do
+  defp parse_periods(p, opts) when is_number(p) do
     curr_date = Date.utc_today()
+    ftype = Keyword.get(opts, :type, "all")
 
     year =
       case curr_date.year < p do
@@ -463,13 +491,20 @@ defmodule Munchkin.Inventory do
         _ -> p
       end
 
-    Enum.map(fundamental_periods(), fn period ->
+    Enum.filter(fundamental_periods(), fn p ->
+      case ftype do
+        "quarterly" -> String.contains?(p, "q")
+        "yearly" -> String.contains?(p, "fy")
+        _ -> true
+      end
+    end)
+    |> Enum.map(fn period ->
       "#{year}#{period}"
       |> String.upcase()
     end)
   end
 
-  defp parse_periods(p) when is_bitstring(p), do: p
+  defp parse_periods(p, _opts) when is_bitstring(p), do: p
 
   def get_fundamental(id, opts \\ []) do
     repo = Keyword.get(opts, :repo, Repo)
@@ -482,41 +517,111 @@ defmodule Munchkin.Inventory do
 
   defp get_fundamental_by_ticker(id, repo) do
     query =
-      from f in Fundamental,
+      from(f in Fundamental,
         join: a in AssetTicker,
         on: f.asset_id == a.asset_id,
         preload: [:source, :tickers]
+      )
 
     repo.all(query)
   end
 
   def get_fundamental_data(ticker, period, opts \\ [])
 
+  def get_fundamental_data(ticker, period, opts) when is_struct(period, Range) do
+    Range.to_list(period)
+    |> then(&get_fundamental_data(ticker, &1, opts))
+  end
+
   def get_fundamental_data(ticker, [_ | _] = periods, opts) do
-    Enum.map(periods, &fundamental_data_periods/1)
+    Enum.map(periods, &fundamental_data_periods(&1, opts))
     |> :lists.flatten()
     |> then(fn standardize_p ->
       get_fundamental_by_periods(ticker, standardize_p, opts)
       |> do_get_fundamental_detail(opts)
     end)
+    |> Enum.group_by(& &1.period)
+    |> Enum.map(fn {_k, value} -> List.first(value) end)
+    |> include_ltm(opts)
     |> Enum.sort_by(& &1.period)
   end
 
   def get_fundamental_data(ticker, period, opts) when is_number(period) do
-    fundamental_data_periods(period)
+    fundamental_data_periods(period, opts)
     |> :lists.flatten()
     |> then(&get_fundamental_data(ticker, &1, opts))
+    |> include_ltm(opts)
     |> Enum.sort_by(& &1.period)
   end
 
   def get_fundamental_data(ticker, period, opts), do: get_fundamental_data(ticker, [period], opts)
 
-  defp fundamental_data_periods(year) when is_number(year), do: parse_periods(year)
+  defp include_ltm(data, opts) do
+    case Keyword.get(opts, :ltm) do
+      true -> calculate_ltm(data)
+      _ -> data
+    end
+  end
 
-  defp fundamental_data_periods(string_year) when is_bitstring(string_year) do
+  defp calculate_ltm(data) do
+    d = Enum.at(data, 0)
+    now = Date.utc_today()
+
+    get_specific_ltm(d.ticker, now.year, now)
+    |> do_get_fundamental_detail([])
+    |> Enum.group_by(& &1.period)
+    |> Enum.map(fn {_, d} -> List.first(d) end)
+    |> Enum.sort_by(& &1.period)
+    |> do_calculate_ltm()
+    |> then(fn d -> [d | data] end)
+  end
+
+  defp do_calculate_ltm([fy, prior_q1, curr_q1]) do
+    [:balance_sheet, :income_statement, :cashflow]
+    |> Enum.map(fn k ->
+      pri_f = Map.get(fy, k) |> Map.from_struct()
+      curr_q = Map.get(curr_q1, k) |> Map.from_struct()
+      pri_q = Map.get(curr_q1, k) |> Map.from_struct()
+
+      Map.merge(pri_f, curr_q, fn
+        k, v1, _v2 when k in [:name, :period] -> v1
+        _k, v1, v2 -> v1 + v2
+      end)
+      |> Map.merge(pri_q, fn
+        k, v1, _v2 when k in [:name, :period] -> v1
+        _k, v1, v2 -> v1 - v2
+      end)
+      |> Map.drop([:name, :period])
+      |> then(fn d ->
+        mod = Munchkin.Inventory.Fundamental.Schema.get_fundamental_module(k)
+        {k, struct(mod, d)}
+      end)
+    end)
+    |> Keyword.put(:period, "LTM")
+    |> Keyword.put(:id, Ecto.UUID.generate())
+    |> Keyword.put(:ticker, fy.ticker)
+    |> Keyword.put(:general, fy.general)
+    |> then(&struct(Munchkin.Inventory.Fundamental.Schema, &1))
+  end
+
+  defp get_specific_ltm(ticker, year, rel_date) do
+    last_year = year - 1
+    current_period = Munchkin.Cldr.Calendar.localize(rel_date, :quarter)
+
+    ["#{last_year}FY", "#{year}#{current_period}", "#{last_year}#{current_period}"]
+    |> then(&get_fundamental_by_periods(ticker, &1, []))
+    |> case do
+      l when length(l) < 3 -> get_specific_ltm(ticker, year, Date.shift(rel_date, month: -3))
+      l -> l
+    end
+  end
+
+  defp fundamental_data_periods(year, opts) when is_number(year), do: parse_periods(year, opts)
+
+  defp fundamental_data_periods(string_year, opts) when is_bitstring(string_year) do
     try do
       year = String.to_integer(string_year)
-      fundamental_data_periods(year)
+      fundamental_data_periods(year, opts)
     rescue
       ArgumentError -> [string_year]
     end
@@ -553,7 +658,7 @@ defmodule Munchkin.Inventory do
   defp get_representative_detail([fun | _rest] = data, mod, repo) do
     ticker = Map.get(fun, :asset) |> Map.get(:tickers) |> parse_asset_tickers()
     ids = Enum.map(data, & &1.id)
-    query = from d in mod, where: d.id in ^ids
+    query = from(d in mod, where: d.id in ^ids)
 
     repo.all(query)
     |> case do
@@ -712,10 +817,11 @@ defmodule Munchkin.Inventory do
       id = String.to_integer(ticker_or_id)
 
       query =
-        from f in Fundamental,
+        from(f in Fundamental,
           where: f.asset_id == ^id and ilike(f.period, ^period_clause),
           order_by: {:desc, f.period},
           limit: 1
+        )
 
       repo.one(query)
     rescue
@@ -723,16 +829,18 @@ defmodule Munchkin.Inventory do
         [ticker, exchange] = split_ticker_and_exchange(ticker_or_id)
 
         base_query =
-          from t in AssetTicker,
+          from(t in AssetTicker,
             select: [:asset_id],
             where: t.exchange == ^exchange and t.ticker == ^ticker,
             limit: 1
+          )
 
         query =
-          from f in Fundamental,
+          from(f in Fundamental,
             where: f.asset_id == subquery(base_query) and ilike(f.period, ^period_clause),
             order_by: {:desc, f.period},
             limit: 1
+          )
 
         repo.one(query)
     end
@@ -743,9 +851,10 @@ defmodule Munchkin.Inventory do
     [ticker, exchange] = split_ticker_and_exchange(ticker_or_id)
 
     base_query =
-      from t in AssetTicker,
+      from(t in AssetTicker,
         where: t.exchange == ^exchange and t.ticker == ^ticker,
         limit: 1
+      )
 
     ticker_query =
       case type_id do
@@ -753,11 +862,12 @@ defmodule Munchkin.Inventory do
           from(b in base_query, select: %{id: b.asset_id})
 
         id ->
-          from b in base_query,
+          from(b in base_query,
             join: a in Munchkin.Inventory.Asset,
             on: a.id == b.asset_id,
             where: a.type_id == ^id,
             select: %{id: b.asset_id}
+          )
       end
 
     query =
@@ -793,7 +903,7 @@ defmodule Munchkin.Inventory do
 
   def get_analize_result(id, opts \\ []) do
     repo = Keyword.get(opts, :repo, Repo)
-    query = from s in Analize, where: s.id == ^id, limit: 1
+    query = from(s in Analize, where: s.id == ^id, limit: 1)
     repo.one(query)
   end
 
@@ -859,7 +969,7 @@ defmodule Munchkin.Inventory do
 
   def get_summary(id, opts) when is_binary(id) do
     repo = Keyword.get(opts, :repo, Repo)
-    query = from s in Summary, where: s.hex == ^id, limit: 1
+    query = from(s in Summary, where: s.hex == ^id, limit: 1)
     repo.one(query)
   end
 
@@ -886,11 +996,12 @@ defmodule Munchkin.Inventory do
 
     assets =
       Repo.all(
-        from t in AssetTicker,
+        from(t in AssetTicker,
           join: a in Asset,
           on: t.asset_id == a.id,
           select: {t.asset_id, t.ticker},
           where: t.exchange == "JK" and a.type_id == ^type
+        )
       )
 
     stabilize_assets(assets, data, type)
@@ -981,6 +1092,7 @@ defmodule Munchkin.Inventory do
     case Keyword.get(opts, :to) do
       :factset -> rename_ticker_to_factset(ticker, exchange)
       :trading_view -> rename_ticker_to_trading_view(ticker, exchange, opts)
+      :plain -> ticker
       _ -> "#{ticker}.#{exchange}"
     end
   end
@@ -1029,7 +1141,7 @@ defmodule Munchkin.Inventory do
         repo = Keyword.get(opts, :repo, Munchkin.Repo)
         limit = Keyword.get(opts, :limit, 10)
         offset = Keyword.get(opts, :offset, 0)
-        query = from m in Market, limit: ^limit, offset: ^offset
+        query = from(m in Market, limit: ^limit, offset: ^offset)
 
         repo.all(query)
         |> then(fn x -> {:ok, x} end)
@@ -1042,7 +1154,7 @@ defmodule Munchkin.Inventory do
     repo = Keyword.get(opts, :repo, Munchkin.Repo)
 
     query =
-      from a in Asset,
+      from(a in Asset,
         join: t in AssetTicker,
         on: t.asset_id == a.id,
         where: a.type_id == ^AssetType.stock(),
@@ -1054,6 +1166,7 @@ defmodule Munchkin.Inventory do
           exchange: t.exchange,
           default_market: t.market_id
         }
+      )
 
     repo.all(query)
   end
@@ -1172,6 +1285,12 @@ defmodule Munchkin.Inventory do
     end
   end
 
+  def get_transaction(id, opts \\ []) when is_bitstring(id) do
+    repo = Keyword.get(opts, :repo, Munchkin.Repo)
+    query = from(r in Transaction, where: r.id == ^id, limit: 1)
+    repo.one(query)
+  end
+
   def get_user_transactions(user_or_id, opts \\ [])
 
   def get_user_transactions(%Munchkin.Accounts.User{} = user, opts),
@@ -1185,21 +1304,23 @@ defmodule Munchkin.Inventory do
     query =
       case Keyword.get(opts, :status) do
         status when status in ["ongoing", "pending", "executed", "queue"] ->
-          from t in Transaction,
+          from(t in Transaction,
             where: t.user_id == ^user_id,
             where: t.status == ^status,
             limit: ^limit,
             offset: ^offset,
             order_by: {:desc, t.inserted_at},
             preload: [:asset]
+          )
 
         _ ->
-          from t in Transaction,
+          from(t in Transaction,
             where: t.user_id == ^user_id,
             limit: ^limit,
             offset: ^offset,
             order_by: {:desc, t.inserted_at},
             preload: [:asset]
+          )
       end
 
     repo.all(query)
@@ -1217,10 +1338,11 @@ defmodule Munchkin.Inventory do
     repo = Keyword.get(opts, :queue, Munchkin.Repo)
 
     query =
-      from t in Transaction,
+      from(t in Transaction,
         where: t.user_id == ^user_id and t.asset_id == ^asset_id,
         where: t.status == :executed and t.transaction_type == :buy,
         preload: [asset: :tickers]
+      )
 
     repo.all(query)
   end
@@ -1237,10 +1359,11 @@ defmodule Munchkin.Inventory do
         repo = Keyword.get(opts, :repo, Munchkin.Repo)
 
         query =
-          from t in Transaction,
+          from(t in Transaction,
             group_by: t.status,
             where: t.user_id == ^user_id,
             select: %{status: t.status, total: count(t.id)}
+          )
 
         result = repo.all(query)
 
@@ -1279,12 +1402,13 @@ defmodule Munchkin.Inventory do
         repo = Keyword.get(opts, :repo, Munchkin.Repo)
 
         query =
-          from t in Transaction,
+          from(t in Transaction,
             where: t.user_id == ^user_id,
             where: t.transaction_type == ^Munchkin.Inventory.TransactionType.buy(),
             where: t.status == ^Munchkin.Inventory.TransactionStatus.executed(),
             where: fragment("? BETWEEN ? AND ?", t.settlement_date, ^start, ^date_end),
             select: sum(t.quantity * t.price)
+          )
 
         repo.one(query)
         |> then(fn
@@ -1310,27 +1434,30 @@ defmodule Munchkin.Inventory do
     query =
       case Keyword.get(opts, :type) do
         :buy ->
-          from t in Transaction,
+          from(t in Transaction,
             where: t.user_id == ^user_id and t.asset_id == ^asset_id,
             where: t.transaction_type == ^Munchkin.Inventory.TransactionType.buy(),
             order_by: :inserted_at
+          )
 
         :sell ->
-          from t in Transaction,
+          from(t in Transaction,
             where: t.user_id == ^user_id and t.asset_id == ^asset_id,
             where: t.transaction_type == ^Munchkin.Inventory.TransactionType.sell(),
             order_by: :inserted_at
+          )
 
         _ ->
-          from t in Transaction,
+          from(t in Transaction,
             where: t.user_id == ^user_id and t.asset_id == ^asset_id,
             order_by: :inserted_at
+          )
       end
 
     repo.all(query)
   end
 
-  def set_transaction_settlement(trx, params) do
+  def set_transaction_settlement(%Munchkin.Inventory.Transaction{} = trx, params) do
     ref = Map.get(params, "reference_id")
 
     Ecto.Multi.new()
@@ -1348,6 +1475,16 @@ defmodule Munchkin.Inventory do
     |> Repo.transact()
   end
 
+  def set_transaction_settlement(trx, params) when is_bitstring(trx) do
+    get_transaction(trx)
+    |> set_transaction_settlement(params)
+  end
+
+  def set_transaction_settlement(trx, _params) do
+    :logger.error("cannot find transaction with id #{inspect(trx)}")
+    :error
+  end
+
   def user_portfolio(user_or_id, opts \\ [])
   def user_portfolio(%Munchkin.Accounts.User{} = user, opts), do: user_portfolio(user.id, opts)
 
@@ -1355,12 +1492,13 @@ defmodule Munchkin.Inventory do
     repo = Keyword.get(opts, :repo, Munchkin.Repo)
 
     query =
-      from t in Transaction,
+      from(t in Transaction,
         preload: [:asset],
         where: t.user_id == ^user_id,
         where: t.status == ^Munchkin.Inventory.TransactionStatus.executed(),
         where: t.current_quantity != 0,
         where: t.transaction_type == ^Munchkin.Inventory.TransactionType.buy()
+      )
 
     repo.all(query)
     |> get_current_portfolio_price(opts)
@@ -1373,10 +1511,11 @@ defmodule Munchkin.Inventory do
     assets = Enum.map(data, & &1.asset_id)
 
     query =
-      from t in TradeHistory,
+      from(t in TradeHistory,
         where: t.asset_id in ^assets,
         order_by: {:desc, t.date},
         limit: ^length(assets)
+      )
 
     repo.all(query)
     |> calculate_current_portfolio(data, opts)
@@ -1424,5 +1563,183 @@ defmodule Munchkin.Inventory do
 
   def change_transaction(%Transaction{} = trx, attrs \\ %{}) do
     Transaction.changeset(trx, attrs)
+  end
+
+  def every_last_year_trade(asset_id, opts \\ [])
+
+  def every_last_year_trade(asset_id, opts) when is_integer(asset_id) do
+    repo = Keyword.get(opts, :repo, Munchkin.Repo)
+
+    query =
+      from(t in TradeHistory,
+        distinct: fragment("EXTRACT(YEAR FROM ?)", t.date),
+        where: t.asset_id == ^asset_id,
+        select: %{
+          date: t.date,
+          close: type(t.close, :integer),
+          shares: type(t.shares, :integer),
+          market_capital: type(t.shares * t.close, :integer)
+        },
+        order_by: fragment("EXTRACT(YEAR FROM ?)", t.date),
+        order_by: {:desc, t.date}
+      )
+
+    repo.all(query)
+  end
+
+  def every_last_year_trade(raw_ticker, opts) do
+    repo = Keyword.get(opts, :repo, Munchkin.Repo)
+
+    [ticker, exchange] = split_ticker_and_exchange(raw_ticker)
+
+    ticker_query =
+      from(t in AssetTicker,
+        where: t.exchange == ^exchange and t.ticker == ^ticker,
+        select: %{id: t.asset_id},
+        limit: 1
+      )
+
+    query =
+      from(t in TradeHistory,
+        distinct: fragment("EXTRACT(YEAR FROM ?)", t.date),
+        where: t.asset_id == subquery(ticker_query),
+        select: %{
+          date: t.date,
+          close: type(t.close, :integer),
+          shares: type(t.shares, :integer),
+          market_capital: type(t.shares * t.close, :integer)
+        },
+        order_by: fragment("EXTRACT(YEAR FROM ?)", t.date),
+        order_by: {:desc, t.date}
+      )
+
+    repo.all(query)
+  end
+
+  def key_stat(ticker_or_id, opts \\ [])
+
+  def key_stat(ticker_or_id, opts) when is_bitstring(ticker_or_id) do
+    repo = Keyword.get(opts, :repo, Munchkin.Repo)
+
+    try do
+      id = String.to_integer(ticker_or_id)
+      key_stat(id, opts)
+    rescue
+      ArgumentError ->
+        [ticker, exchange] = split_ticker_and_exchange(ticker_or_id)
+        one_year_ago = Date.utc_today() |> Date.shift(year: -1)
+        three_month_ago = Date.utc_today() |> Date.shift(month: -3)
+
+        ticker_query =
+          from(t in AssetTicker,
+            where: t.exchange == ^exchange and t.ticker == ^ticker,
+            select: %{id: t.asset_id},
+            limit: 1
+          )
+
+        latest_trade_query =
+          from(t in TradeHistory,
+            where: t.asset_id == subquery(ticker_query) and t.date >= ^one_year_ago,
+            order_by: [desc: t.date],
+            limit: 1,
+            select: %{
+              asset_id: t.asset_id,
+              last_price: t.close,
+              outstanding_shares: t.shares,
+              latest_market_cap: t.close * t.shares
+            }
+          )
+
+        average_volume_query =
+          from(t in TradeHistory,
+            where: t.asset_id == subquery(ticker_query) and t.date >= ^three_month_ago,
+            group_by: [t.asset_id],
+            limit: 1,
+            select: %{
+              asset_id: t.asset_id,
+              average_three_month: avg(t.volume)
+            }
+          )
+
+        query =
+          from(t in TradeHistory,
+            where: t.asset_id == subquery(ticker_query) and t.date >= ^one_year_ago,
+            join: latest in subquery(latest_trade_query),
+            on: true,
+            join: average in subquery(average_volume_query),
+            on: true,
+            select: %{
+              highest_price: type(max(t.high), :integer),
+              lowest_price: type(min(t.low), :integer),
+              latest_market_cap: type(latest.latest_market_cap, :integer),
+              outstanding_shares: type(latest.outstanding_shares, :integer),
+              last_price: type(latest.last_price, :integer),
+              average_volume: type(average.average_three_month, :float)
+            },
+            group_by: [
+              latest.last_price,
+              latest.latest_market_cap,
+              average.average_three_month,
+              latest.outstanding_shares
+            ]
+          )
+
+        repo.one(query)
+    end
+  end
+
+  def key_stat(id, opts) do
+    repo = Keyword.get(opts, :repo, Munchkin.Repo)
+    one_year_ago = Date.utc_today() |> Date.shift(year: -1)
+    three_month_ago = Date.utc_today() |> Date.shift(month: -3)
+
+    latest_trade_query =
+      from(t in TradeHistory,
+        where: t.asset_id == ^id and t.date >= ^one_year_ago,
+        order_by: [desc: t.date],
+        limit: 1,
+        select: %{
+          asset_id: t.asset_id,
+          last_price: t.close,
+          outstanding_shares: t.shares,
+          latest_market_cap: t.close * t.shares
+        }
+      )
+
+    average_volume_query =
+      from(t in TradeHistory,
+        where: t.asset_id == ^id and t.date >= ^three_month_ago,
+        group_by: [t.asset_id],
+        limit: 1,
+        select: %{
+          asset_id: t.asset_id,
+          average_three_month: avg(t.volume)
+        }
+      )
+
+    query =
+      from(t in TradeHistory,
+        where: t.asset_id == ^id and t.date >= ^one_year_ago,
+        join: latest in subquery(latest_trade_query),
+        on: true,
+        join: average in subquery(average_volume_query),
+        on: true,
+        select: %{
+          highest_price: type(max(t.high), :integer),
+          lowest_price: type(min(t.low), :integer),
+          latest_market_cap: type(latest.latest_market_cap, :integer),
+          last_price: type(latest.last_price, :integer),
+          outstanding_shares: type(latest.outstanding_shares, :integer),
+          average_volume: type(average.average_three_month, :float)
+        },
+        group_by: [
+          latest.last_price,
+          latest.latest_market_cap,
+          average.average_three_month,
+          latest.outstanding_shares
+        ]
+      )
+
+    repo.one(query)
   end
 end

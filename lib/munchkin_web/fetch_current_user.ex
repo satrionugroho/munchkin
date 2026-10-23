@@ -197,6 +197,10 @@ defmodule MunchkinWeb.FetchCurrentUser do
   end
 
   def get_current_user(%{"_current_user" => hash}) do
+    get_current_user(hash)
+  end
+
+  def get_current_user(hash) when is_bitstring(hash) do
     case Base.url_decode64(hash) do
       {:ok, email} -> get_actual_user(email)
       _ -> {:error, "cannot find user"}

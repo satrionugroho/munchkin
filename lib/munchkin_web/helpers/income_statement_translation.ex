@@ -3,6 +3,7 @@ defmodule MunchkinWeb.Helpers.IncomeStatementTranslation do
 
   def items do
     [
+      %{key: :income_statement, label: gettext("Income Statement"), id: 0},
       %{key: :name, label: gettext("Name"), id: 1},
       %{key: :revenue, label: gettext("Revenue"), id: 2},
       %{key: :cogs, label: gettext("Cost of Good Sold"), id: 3},

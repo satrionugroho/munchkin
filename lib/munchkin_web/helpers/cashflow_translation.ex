@@ -3,6 +3,7 @@ defmodule MunchkinWeb.Helpers.CashflowTranslation do
 
   def items do
     [
+      %{key: :cashflow, label: gettext("Cashflow"), id: 0},
       %{key: :name, label: gettext("Name"), id: 1},
       %{key: :net_income, label: gettext("Net Income"), id: 2},
       %{key: :stock_based_expense, label: gettext("Stock Based Expense"), id: 3},

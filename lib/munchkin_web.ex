@@ -33,6 +33,10 @@ defmodule MunchkinWeb do
   def channel do
     quote do
       use Phoenix.Channel
+      use Gettext, backend: MunchkinWeb.Gettext
+
+      import MunchkinWeb.FetchCurrentUser, only: [get_current_user: 1]
+      import MunchkinWeb.StringFormatterHelper, only: [currency_format: 2, currency_format: 1]
     end
   end
 

@@ -1,5 +1,6 @@
 defmodule Munchkin.Inventory.TransactionStatus do
   @derive {JSON.Encoder, only: [:label]}
+  @derive {Jason.Encoder, only: [:label]}
   defstruct [:id, :label, :key]
 
   def pending do

@@ -52,6 +52,84 @@ defmodule Munchkin.Inventory.Fundamental.IncomeStatement do
           diluted_discontinued_eps: Decimal.t()
         }
 
+  def ebit(data, type \\ :normal)
+
+  def ebit(%__MODULE__{} = data, :alternative) do
+    data.gross_profit - data.other_operating_expense - data.non_operating_expense
+  end
+
+  def ebit(%__MODULE__{} = data, :net_income) do
+    data.net_income + data.income_tax_expense
+  end
+
+  def ebit(%__MODULE__{} = data, _) do
+    data.revenue - data.cogs - data.other_operating_expense - data.non_operating_expense
+  end
+
+  def ebit(_, _), do: error("EBIT")
+
+  def ebitda(data, type \\ :normal)
+
+  def ebitda(%__MODULE__{} = data, :operating) do
+    data.operating_income + data.depreciation_and_amortization
+  end
+
+  def ebitda(%__MODULE__{} = data, type) do
+    ebit(data, type) + data.depreciation_and_amortization
+  end
+
+  def ebitda(_, _), do: error("EBITDA")
+
+  def dividend_payout_ratio(%__MODULE__{} = data, dps) do
+    case eps(data) do
+      num when num > 0 -> dps / num
+      _ -> 0.0
+    end
+  end
+
+  def dividend_payout_ratio(_, _), do: error("dividend payout ratio")
+
+  def retention_rate(%__MODULE__{} = data, dps) do
+    case dividend_payout_ratio(data, dps) do
+      num when num > 0 -> 1 - num
+      _ -> 0.0
+    end
+  end
+
+  def retention_rate(_, _), do: error("retention ratio")
+
+  def sustainable_growth_rate(%__MODULE__{} = data, dps) do
+    case dividend_payout_ratio(data, dps) do
+      num when num > 0 ->
+        nil
+    end
+  end
+
+  defp eps(data) do
+    cond do
+      data.basic_eps != nil and data.basic_eps > 0 ->
+        data.basic_eps
+
+      data.basic_discontinued_eps != nil and data.basic_discontinued_eps > 0 ->
+        data.basic_discontinued_eps
+
+      data.diluted_eps != nil and data.diluted_eps > 0 ->
+        data.diluted_eps
+
+      data.diluted_discontinued_eps != nil and data.diluted_discontinued_eps > 0 ->
+        data.diluted_discontinued_eps
+
+      true ->
+        0.0
+    end
+  end
+
+  def error(type) do
+    :logger.warning("cannot calculate #{type} outside the #{inspect(__MODULE__)} struct")
+
+    0
+  end
+
   defimpl Inspect, for: __MODULE__ do
     def inspect(%_mod{name: name}, _opts) do
       "#IncomeStatement<ticker: #{name}, rest: ...>"

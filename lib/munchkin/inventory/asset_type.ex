@@ -1,4 +1,5 @@
 defmodule Munchkin.Inventory.AssetType do
+  @derive {Jason.Encoder, only: [:id, :label, :key]}
   defstruct [:id, :label, :key]
 
   def stock do

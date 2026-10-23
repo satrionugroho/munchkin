@@ -36,7 +36,7 @@ config :esbuild,
   version: "0.25.4",
   munchkin: [
     args:
-      ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
+      ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=. --loader:.js=jsx),
     cd: Path.expand("../assets", __DIR__),
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
   ]
@@ -95,12 +95,6 @@ config :pythonx, :uv_init,
   """
 
 config :nx, :default_backend, EXLA.Backend
-
-config :munchkin, Munchkin.Scheduller,
-  jobs: [
-    {"5 10 * * *", {Munchkin.Downloader.Company, :today, []}},
-    {"5 10 * * *", {Munchkin.Downloader.Index, :today, []}}
-  ]
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

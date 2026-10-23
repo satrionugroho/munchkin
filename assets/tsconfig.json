@@ -23,10 +23,21 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "*": ["../deps/*"]
+      "*": ["../deps/*"],
     },
     "allowJs": true,
-    "noEmit": true
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "typeRoots": ["./node_modules/@types", "./js/interface.d.ts"],
+    "types": ["node"],
+    "esModuleInterop": true
   },
-  "include": ["js/**/*"]
+  "include": [
+    "js/**/*",
+    "js/*.d.ts"
+  ],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
 }

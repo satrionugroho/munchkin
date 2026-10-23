@@ -28,7 +28,7 @@
     "8322000:ijarah_income",
     "8322000:operating_lease_income",
     "8322000:premiums_guarantee",
-    "factset:ff_sales"
+    "factset:sales"
   ],
   "cogs": [
     "1311000:2311000:3311000:cost_sales_revenue",
@@ -41,18 +41,17 @@
     "5311000:final_tax",
     "6312000:reinsurance_premiums",
     "8322000:revenue_sharing_expenses",
-    "factset:cogs_xdep"
+    "factset:CALCULATED{exp_tot,-oper_exp}"
   ],
   "gross_profit": [
     "CALCULATED{revenue,-cogs}:4312000:4322000:5311000:6312000:8322000",
     "1311000:2311000:3311000:total_gross_profit",
-    "factset:gross_inc"
+    "factset:sales"
   ],
   "sales_marketing": [
     "1311000:2311000:3311000:4312000:4322000:5311000:8322000:selling_expenses",
     "6312000:commission_expenses",
     "6312000:other_underwriting_expenses",
-    "factset:mkt_exp",
     "factset:adv_exp"
   ],
   "research_development": [
@@ -74,7 +73,7 @@
     "8322000:ijarah_assets_pnl",
     "8322000:salary_expenses",
     "8322000:depreciation_ppe",
-    "factset:-"
+    "factset:dep_amort_exp"
   ],
   "other_operating_income": [
     "1311000:5311000:realised_gains",
@@ -101,7 +100,7 @@
   ],
   "operating_income": [
     "CALCULATED{gross_profit,other_operating_income,-sales_marketing,-research_development,-general_administrative,-depreciation_and_amortization,-other_operating_expense}",
-    "factset:ebit_oper_ps"
+    "factset:oper_inc"
   ],
   "non_operating_income": [
     "1311000:interest",
@@ -124,7 +123,7 @@
     "8322000:dividends_income",
     "8322000:derivative_realised_gains",
     "8322000:written_assets_income",
-    "factset:ff_sales"
+    "factset:CALCULATED{int_inc,secs_gain,real_gain,int_inc_oth,invest_inc,eq_aff_inc,trade_inc,trust_inc,commiss_inc,non_int_inc}"
   ],
   "non_operating_expenses": [
     "1311000:2311000:3311000:6312000:interest_finance",
@@ -133,7 +132,7 @@
     "4322000:non_operating_expense",
     "8322000:provision_impairment",
     "8322000:other_losses",
-    "factset:misc_exp_non_oper"
+    "factset:CALCULATED{int_exp_tot,min_int_exp,xcept_prov,restruc_exp,impair_ppe,gw_impair}"
   ],
   "income_before_tax": [
     "total_profit_before_tax",
@@ -145,11 +144,12 @@
   ],
   "other_comprehensive_income": [
     "total_comprehensive_income_after_tax",
-    "factset:-"
+    "factset:xord_items"
   ],
   "net_income": [
     "total_profit",
-    "factset:consol_net_inc"
+    "factset:consol_net_inc",
+    "factset:net_income"
   ],
   "non_controlling_interest": [
     "pnl_to_nci",
@@ -157,22 +157,22 @@
   ],
   "net_income_to_shareholders": [
     "pnl_to_parent",
-    "factset:net_income"
+    "factset:-"
   ],
   "basic_eps": [
     "basic_earnings_eps",
-    "factset:eps_contin_oper"
+    "factset:eps_basic"
   ],
   "basic_discontinued_eps": [
     "basic_earnings_discontinued_eps",
-    "factset:eps_basic"
+    "factset:eps_uncon"
   ],
   "diluted_eps": [
     "diluted_earnings_ops",
-    "factset:eps_headline_uk"
+    "factset:eps_aft_xord"
   ],
   "diluted_discontinued_eps": [
     "diluted_earnings_discontinued_ops",
-    "factset:eps_headline_dil"
+    "factset:-"
   ]
 }

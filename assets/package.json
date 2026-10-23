@@ -1,0 +1,36 @@
+{
+  "name": "analyze",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@heroicons/react": "^2.2.0",
+    "@playwright/test": "^1.62.1",
+    "@table-library/react-table-library": "^4.1.15",
+    "choices.js": "^11.2.3",
+    "heroicons": "github:tailwindlabs/heroicons#v2.2.0",
+    "numeral": "^2.0.6",
+    "phoenix": "file:../deps/phoenix",
+    "phoenix_html": "file:../deps/phoenix_html",
+    "phoenix_live_view": "file:../deps/phoenix_live_view",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-select": "^5.10.2",
+    "react-ts-tradingview-widgets": "^1.2.8",
+    "topbar": "^3.0.1"
+  },
+  "devDependencies": {
+    "@fsouza/prettierd": "^0.29.0",
+    "@types/node": "^24.13.3",
+    "@types/numeral": "^2.0.5",
+    "@types/phoenix": "^1.6.7",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.4",
+    "@vtsls/language-server": "^0.3.0",
+    "daisyui": "^5.7.20",
+    "typescript": "~6.0.2",
+    "typescript-language-server": "^6.0.0"
+  }
+}

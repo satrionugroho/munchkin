@@ -13,8 +13,15 @@ defmodule MunchkinWeb.EndUser.AnalyzeLive do
   end
 
   def handle_event("search", %{"ticker" => ticker}, socket) do
-    push_patch(socket, to: "/analyze/#{ticker}", replace: true)
-    |> noreply()
+    push_navigate(socket, to: "/analyze/#{ticker}", replace: true)
+    |> then(fn s ->
+      {:reply, %{ticker: ticker}, s}
+    end)
+  end
+
+  def handle_info(msg, socket) do
+    IO.inspect(msg)
+    noreply(socket)
   end
 
   defp apply_action(socket, %{"ticker" => ticker}) do
@@ -45,12 +52,6 @@ defmodule MunchkinWeb.EndUser.AnalyzeLive do
         socket
         |> assign_new(:ticker, fn -> ticker end)
         |> assign(asset: a, live_action: :show)
-        |> assign(
-          data: [
-            %{id: 1, name: "Elixir", website: "https://elixir-lang.org"},
-            %{id: 2, name: "Erlang", website: "https://www.erlang.org"}
-          ]
-        )
 
       _ ->
         socket

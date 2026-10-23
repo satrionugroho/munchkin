@@ -22,7 +22,7 @@ defmodule MunchkinWeb.Utils do
   def safe_to_atom(string) do
     try do
       String.to_existing_atom(string)
-    catch
+    rescue
       _ -> String.to_atom(string)
     end
   end

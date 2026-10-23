@@ -33,28 +33,7 @@ defmodule MunchkinWeb.Analysis.General do
   def render(assigns) do
     ~H"""
     <div>
-      <.async_result :let={data} assign={@data}>
-        <:loading>{gettext("Loading the chart")}</:loading>
-        <:failed>{gettext("There was error during loading the chart")}</:failed>
-        <div
-          class="tradingview-widget-container mt-4"
-          id="tradingview"
-          phx-hook="TradingViewHook"
-          data-symbol={data.symbol}
-        >
-          <div class="tradingview-widget-container__widget w-full h-120"></div>
-          <div class="tradingview-widget-copyright hidden">
-            <a
-              href={"https://www.tradingview.com/symbols/#{data.ticker}/"}
-              rel="noopener nofollow"
-              target="_blank"
-            >
-              <span class="blue-text">{data.ticker} stock chart</span>
-            </a>
-            <span class="trademark"> by TradingView</span>
-          </div>
-        </div>
-      </.async_result>
+    GENERAL
     </div>
     """
   end

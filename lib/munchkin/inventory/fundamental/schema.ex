@@ -112,10 +112,10 @@ defmodule Munchkin.Inventory.Fundamental.Schema do
     end)
   end
 
-  defp get_fundamental_module(:balance_sheet), do: BalanceSheet
-  defp get_fundamental_module(:cashflow), do: Cashflow
-  defp get_fundamental_module(:income_statement), do: IncomeStatement
-  defp get_fundamental_module(_), do: General
+  def get_fundamental_module(:balance_sheet), do: BalanceSheet
+  def get_fundamental_module(:cashflow), do: Cashflow
+  def get_fundamental_module(:income_statement), do: IncomeStatement
+  def get_fundamental_module(_), do: General
 
   defp ppe_override(res, data) do
     Map.get(data, "property_plant_and_equipment", [])

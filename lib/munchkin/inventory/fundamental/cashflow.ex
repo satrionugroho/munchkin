@@ -19,7 +19,7 @@ defmodule Munchkin.Inventory.Fundamental.Cashflow do
     :other_financing_activities,
     :net_cash_financing,
     :exchange_rate,
-    :chane_in_cash,
+    :change_in_cash,
     :cash_in_beginning_period,
     :cash_in_end_period
   ]
@@ -43,10 +43,33 @@ defmodule Munchkin.Inventory.Fundamental.Cashflow do
           other_financing_activities: Decimal.t(),
           net_cash_financing: Decimal.t(),
           exchange_rate: Decimal.t(),
-          chane_in_cash: Decimal.t(),
+          change_in_cash: Decimal.t(),
           cash_in_beginning_period: Decimal.t(),
           cash_in_end_period: Decimal.t()
         }
+
+  def free_cashflow(%__MODULE__{} = data) do
+    data.net_cash_operating + data.capex
+  end
+
+  def free_cashflow(_), do: error("Free-cashflow")
+
+  def cashflow_to_firm(%__MODULE__{} = cf, ebit) do
+    ebit + cf.depreciation_and_amortization + cf.change_in_cash - cf.capex
+  end
+
+  def cashflow_to_firm(_, _), do: error("Cashflow to Firm")
+
+  def dividend_per_share(%__MODULE__{} = cf, shares) when shares > 0 do
+    cf.dividends_paid / shares
+  end
+
+  def dividend_per_share(_, _), do: error("dividend per share")
+
+  defp error(type) do
+    :logger.warning("cannot calculate #{type} outside the #{inspect(__MODULE__)} struct")
+    0
+  end
 
   defimpl Inspect, for: __MODULE__ do
     def inspect(%_mod{name: name}, _opts) do

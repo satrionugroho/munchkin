@@ -39,13 +39,13 @@ defmodule MunchkinWeb.CoreComponents do
       <.flash kind={:info} flash={@flash} />
       <.flash kind={:info} phx-mounted={show("#flash")}>Welcome Back!</.flash>
   """
-  attr :id, :string, doc: "the optional id of flash container"
-  attr :flash, :map, default: %{}, doc: "the map of flash messages to display"
-  attr :title, :string, default: nil
-  attr :kind, :atom, values: [:info, :error], doc: "used for styling and flash lookup"
-  attr :rest, :global, doc: "the arbitrary HTML attributes to add to the flash container"
+  attr(:id, :string, doc: "the optional id of flash container")
+  attr(:flash, :map, default: %{}, doc: "the map of flash messages to display")
+  attr(:title, :string, default: nil)
+  attr(:kind, :atom, values: [:info, :error], doc: "used for styling and flash lookup")
+  attr(:rest, :global, doc: "the arbitrary HTML attributes to add to the flash container")
 
-  slot :inner_block, doc: "the optional inner block that renders the flash message"
+  slot(:inner_block, doc: "the optional inner block that renders the flash message")
 
   def flash(assigns) do
     assigns = assign_new(assigns, :id, fn -> "flash-#{assigns.kind}" end)
@@ -88,10 +88,10 @@ defmodule MunchkinWeb.CoreComponents do
       <.button phx-click="go" variant="primary">Send!</.button>
       <.button navigate={~p"/"}>Home</.button>
   """
-  attr :rest, :global, include: ~w(href type navigate patch method download name value disabled)
-  attr :class, :string
-  attr :variant, :string, values: ~w(primary info error warning plain)
-  slot :inner_block, required: true
+  attr(:rest, :global, include: ~w(href type navigate patch method download name value disabled))
+  attr(:class, :string)
+  attr(:variant, :string, values: ~w(primary info error warning plain))
+  slot(:inner_block, required: true)
 
   def button(%{rest: rest} = assigns) do
     variants = %{
@@ -123,8 +123,8 @@ defmodule MunchkinWeb.CoreComponents do
     end
   end
 
-  attr :value, :string, required: true
-  attr :text, :string
+  attr(:value, :string, required: true)
+  attr(:text, :string)
 
   def tooltip(assigns) do
     assigns = assign_new(assigns, :text, fn -> gettext("Hover Me") end)
@@ -136,7 +136,7 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :value, :string, required: true
+  attr(:value, :string, required: true)
 
   def infotip(assigns) do
     ~H"""
@@ -146,9 +146,9 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :text, :string, required: true
-  attr :id, :string
-  attr :required, :boolean, default: false
+  attr(:text, :string, required: true)
+  attr(:id, :string)
+  attr(:required, :boolean, default: false)
 
   def label(assigns) do
     ~H"""
@@ -185,32 +185,35 @@ defmodule MunchkinWeb.CoreComponents do
       <.input field={@form[:email]} type="email" />
       <.input name="my-input" errors={["oh no!"]} />
   """
-  attr :id, :any, default: nil
-  attr :name, :any
-  attr :label, :string, default: nil
-  attr :info, :string, default: nil
-  attr :required, :boolean, default: false
-  attr :value, :any
+  attr(:id, :any, default: nil)
+  attr(:name, :any)
+  attr(:label, :string, default: nil)
+  attr(:info, :string, default: nil)
+  attr(:required, :boolean, default: false)
+  attr(:value, :any)
 
-  attr :type, :string,
+  attr(:type, :string,
     default: "text",
     values: ~w(checkbox color date datetime-local email file month number password
                search select tel text textarea time url week)
+  )
 
-  attr :field, Phoenix.HTML.FormField,
+  attr(:field, Phoenix.HTML.FormField,
     doc: "a form field struct retrieved from the form, for example: @form[:email]"
+  )
 
-  attr :errors, :list, default: []
-  attr :checked, :boolean, doc: "the checked flag for checkbox inputs"
-  attr :prompt, :string, default: nil, doc: "the prompt for select inputs"
-  attr :options, :list, doc: "the options to pass to Phoenix.HTML.Form.options_for_select/2"
-  attr :multiple, :boolean, default: false, doc: "the multiple flag for select inputs"
-  attr :class, :string, default: nil, doc: "the input class to use over defaults"
-  attr :error_class, :string, default: nil, doc: "the input error class to use over defaults"
+  attr(:errors, :list, default: [])
+  attr(:checked, :boolean, doc: "the checked flag for checkbox inputs")
+  attr(:prompt, :string, default: nil, doc: "the prompt for select inputs")
+  attr(:options, :list, doc: "the options to pass to Phoenix.HTML.Form.options_for_select/2")
+  attr(:multiple, :boolean, default: false, doc: "the multiple flag for select inputs")
+  attr(:class, :string, default: nil, doc: "the input class to use over defaults")
+  attr(:error_class, :string, default: nil, doc: "the input error class to use over defaults")
 
-  attr :rest, :global,
+  attr(:rest, :global,
     include: ~w(accept autocomplete capture cols disabled form list max maxlength min minlength
                 multiple pattern placeholder readonly rows size step)
+  )
 
   def input(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
     errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
@@ -336,9 +339,9 @@ defmodule MunchkinWeb.CoreComponents do
   @doc """
   Renders a header with title.
   """
-  slot :inner_block, required: true
-  slot :subtitle
-  slot :actions
+  slot(:inner_block, required: true)
+  slot(:subtitle)
+  slot(:actions)
 
   def header(assigns) do
     ~H"""
@@ -366,20 +369,21 @@ defmodule MunchkinWeb.CoreComponents do
         <:col :let={user} label="username">{user.username}</:col>
       </.table>
   """
-  attr :id, :string, required: true
-  attr :rows, :list, required: true
-  attr :row_id, :any, default: nil, doc: "the function for generating the row id"
-  attr :row_click, :any, default: nil, doc: "the function for handling phx-click on each row"
+  attr(:id, :string, required: true)
+  attr(:rows, :list, required: true)
+  attr(:row_id, :any, default: nil, doc: "the function for generating the row id")
+  attr(:row_click, :any, default: nil, doc: "the function for handling phx-click on each row")
 
-  attr :row_item, :any,
+  attr(:row_item, :any,
     default: &Function.identity/1,
     doc: "the function for mapping each row before calling the :col and :action slots"
+  )
 
   slot :col, required: true do
-    attr :label, :string
+    attr(:label, :string)
   end
 
-  slot :action, doc: "the slot for showing user actions in the last table column"
+  slot(:action, doc: "the slot for showing user actions in the last table column")
 
   def table(assigns) do
     assigns =
@@ -430,8 +434,8 @@ defmodule MunchkinWeb.CoreComponents do
       </.list>
   """
   slot :item, required: true do
-    attr :title, :string, required: true
-    attr :header_class, :string
+    attr(:title, :string, required: true)
+    attr(:header_class, :string)
   end
 
   def list(assigns) do
@@ -468,8 +472,8 @@ defmodule MunchkinWeb.CoreComponents do
       <.icon name="hero-x-mark" />
       <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
   """
-  attr :name, :string, required: true
-  attr :class, :string, default: "size-4"
+  attr(:name, :string, required: true)
+  attr(:class, :string, default: "size-4")
 
   def icon(%{name: "hero-" <> _} = assigns) do
     ~H"""
@@ -528,16 +532,17 @@ defmodule MunchkinWeb.CoreComponents do
     for {^field, {msg, opts}} <- errors, do: translate_error({msg, opts})
   end
 
-  attr :title, :string
-  attr :subtitle, :string
-  attr :image, :string
+  attr(:title, :string)
+  attr(:subtitle, :string)
+  attr(:image, :string)
 
-  slot :inner_block,
+  slot(:inner_block,
     required: true,
     doc: "the optional inner block that renders the flash message"
+  )
 
-  slot :action
-  slot :header_action
+  slot(:action)
+  slot(:header_action)
 
   def card(assigns) do
     ~H"""
@@ -571,14 +576,14 @@ defmodule MunchkinWeb.CoreComponents do
   end
 
   slot :item, required: true do
-    attr :title, :string
-    attr :class, :string
-    attr :background, :string
-    attr :value, :string, required: true
-    attr :icon, :string
-    attr :description, :string
-    attr :link, :string
-    attr :action, :string
+    attr(:title, :string)
+    attr(:class, :string)
+    attr(:background, :string)
+    attr(:value, :string, required: true)
+    attr(:icon, :string)
+    attr(:description, :string)
+    attr(:link, :string)
+    attr(:action, :string)
   end
 
   def stats(assigns) do
@@ -626,13 +631,13 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :class, :string
-  attr :title, :string
-  attr :value, :string, required: true
-  attr :link, :string
-  attr :description, :string
-  attr :icon, :string
-  attr :action, :string, required: true
+  attr(:class, :string)
+  attr(:title, :string)
+  attr(:value, :string, required: true)
+  attr(:link, :string)
+  attr(:description, :string)
+  attr(:icon, :string)
+  attr(:action, :string, required: true)
 
   defp stat_item_with_action(assigns) do
     ~H"""
@@ -654,12 +659,12 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :class, :string
-  attr :title, :string
-  attr :value, :string, required: true
-  attr :link, :string
-  attr :description, :string
-  attr :icon, :string
+  attr(:class, :string)
+  attr(:title, :string)
+  attr(:value, :string, required: true)
+  attr(:link, :string)
+  attr(:description, :string)
+  attr(:icon, :string)
 
   defp stat_item(assigns) do
     ~H"""
@@ -683,8 +688,8 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :title, :string, required: true
-  attr :description, :string
+  attr(:title, :string, required: true)
+  attr(:description, :string)
 
   def title(assigns) do
     ~H"""
@@ -695,11 +700,11 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :text, :string
-  attr :size, :string, values: ~w(xs sm md lg xl)
-  attr :type, :string, values: ~w(soft outline dash normal)
-  attr :variant, :string, values: ~w(primary info error warning plain success)
-  slot :inner_block
+  attr(:text, :string)
+  attr(:size, :string, values: ~w(xs sm md lg xl))
+  attr(:type, :string, values: ~w(soft outline dash normal))
+  attr(:variant, :string, values: ~w(primary info error warning plain success))
+  slot(:inner_block)
 
   def badge(assigns) do
     assigns = badge_assigns(assigns)
@@ -754,7 +759,7 @@ defmodule MunchkinWeb.CoreComponents do
     |> then(&assign(assigns, :variant, &1))
   end
 
-  attr :status, :string, values: ~w(pending ongoing queue executed)
+  attr(:status, :string, values: ~w(pending ongoing queue executed))
 
   def transaction_status_badge(%{status: status} = assigns) do
     assigns = assign(assigns, :status, String.downcase(status))
@@ -769,8 +774,8 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :with_text, :boolean, default: false
-  attr :class, :string, default: ""
+  attr(:with_text, :boolean, default: false)
+  attr(:class, :string, default: "")
 
   def transaction_ongoing_badge(assigns) do
     ~H"""
@@ -781,8 +786,8 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :with_text, :boolean, default: false
-  attr :class, :string, default: ""
+  attr(:with_text, :boolean, default: false)
+  attr(:class, :string, default: "")
 
   def transaction_pending_badge(assigns) do
     ~H"""
@@ -793,8 +798,8 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :with_text, :boolean, default: false
-  attr :class, :string, default: ""
+  attr(:with_text, :boolean, default: false)
+  attr(:class, :string, default: "")
 
   def transaction_executed_badge(assigns) do
     ~H"""
@@ -805,8 +810,8 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :with_text, :boolean, default: false
-  attr :class, :string, default: ""
+  attr(:with_text, :boolean, default: false)
+  attr(:class, :string, default: "")
 
   def transaction_queue_badge(assigns) do
     ~H"""
@@ -828,7 +833,7 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :type, :string, values: ~w(buy sell)
+  attr(:type, :string, values: ~w(buy sell))
 
   def transaction_type_badge(%{type: type} = assigns) do
     assigns = assign(assigns, :type, String.downcase(type))
@@ -849,11 +854,11 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :current, :integer, required: true
-  attr :action, :string, required: true
-  attr :href, :string
-  attr :max, :integer, default: 5
-  attr :type, :string, default: "button"
+  attr(:current, :integer, required: true)
+  attr(:action, :string, required: true)
+  attr(:href, :string)
+  attr(:max, :integer, default: 5)
+  attr(:type, :string, default: "button")
 
   def paginate(assigns) do
     ~H"""
@@ -880,8 +885,8 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :value, :float, required: true
-  attr :type, :atom, default: :long
+  attr(:value, :float, required: true)
+  attr(:type, :atom, default: :long)
 
   def pnl_block(assigns) do
     assigns =
@@ -912,11 +917,11 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :message, :string, required: true
-  attr :description, :string
-  attr :style, :string, values: ~w(dot outline soft normal)
-  attr :variant, :string, values: ~w(primary info error warning)
-  attr :icon, :string
+  attr(:message, :string, required: true)
+  attr(:description, :string)
+  attr(:style, :string, values: ~w(dot outline soft normal))
+  attr(:variant, :string, values: ~w(primary info error warning))
+  attr(:icon, :string)
 
   def alert(assigns) do
     variants = %{
@@ -950,13 +955,13 @@ defmodule MunchkinWeb.CoreComponents do
     """
   end
 
-  attr :data, :list, required: true
-  attr :type, :atom, required: true
-  attr :timeframe, :string, default: "yearly"
-  attr :format, :atom, values: [:short, :standard], default: :standard
+  attr(:data, :list, required: true)
+  attr(:type, :atom, required: true)
+  attr(:timeframe, :string, default: "yearly")
+  attr(:format, :atom, values: [:short, :standard], default: :standard)
 
   slot :row, required: true do
-    attr :key, :atom
+    attr(:key, :atom)
   end
 
   def fundamental_table(assigns) do
@@ -1035,5 +1040,39 @@ defmodule MunchkinWeb.CoreComponents do
       end
     end)
     |> Enum.sort(:desc)
+  end
+
+  attr(:format, :string, default: "string")
+  attr(:value, :any, required: true)
+
+  def valuation_field_data(assigns) do
+    ~H"""
+    <div>{format_valuation_value(@value, @format)}</div>
+    """
+  end
+
+  defp format_valuation_value(nil, _) do
+    "-"
+  end
+
+  defp format_valuation_value(value, "string") do
+    case is_bitstring(value) do
+      true -> value
+      _ -> to_string(value)
+    end
+  end
+
+  defp format_valuation_value(value, "percentage") do
+    case Munchkin.Cldr.Number.to_string(value, format: :percent) do
+      {:ok, val} -> val
+      _ -> "#ERROR"
+    end
+  end
+
+  defp format_valuation_value(value, "currency") do
+    case Munchkin.Cldr.Number.to_string(value, format: :accounting, currency: "IDR") do
+      {:ok, val} -> val
+      _ -> "#ERROR"
+    end
   end
 end

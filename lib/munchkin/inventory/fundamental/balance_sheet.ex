@@ -29,7 +29,9 @@ defmodule Munchkin.Inventory.Fundamental.BalanceSheet do
     :shareholders_equity_in_company,
     :non_controlling_interest,
     :total_equity,
-    :total_liabilities_and_equity
+    :total_liabilities_and_equity,
+    :outstanding_shares,
+    :market_capital
   ]
 
   @type t :: %__MODULE__{
@@ -61,8 +63,40 @@ defmodule Munchkin.Inventory.Fundamental.BalanceSheet do
           shareholders_equity_in_company: Decimal.t(),
           non_controlling_interest: Decimal.t(),
           total_equity: Decimal.t(),
-          total_liabilities_and_equity: Decimal.t()
+          total_liabilities_and_equity: Decimal.t(),
+          outstanding_shares: Decimal.t(),
+          market_capital: Decimal.t()
         }
+
+  def enterprise_value(%__MODULE__{} = data) do
+    data.short_term_debt + data.market_capital + data.long_term_debt +
+      data.non_controlling_interest - (data.cash_equivalent + data.short_term_investment)
+  end
+
+  def enterprise_value(_), do: error("enterprise value")
+
+  def debt(%__MODULE__{} = data) do
+    data.short_term_debt + data.long_term_debt
+  end
+
+  def debt(_), do: error("debt")
+
+  def cash_sti(%__MODULE__{} = data) do
+    data.short_term_investment + data.cash_equivalent
+  end
+
+  def cash_sti(_), do: error("cash and short term investment")
+
+  def total_receivable(%__MODULE__{} = data) do
+    data.long_term_receivables + data.account_receivable
+  end
+
+  def total_receivable(_), do: error("Total Receivable")
+
+  defp error(type) do
+    :logger.warning("cannot calculate #{type} outside the #{inspect(__MODULE__)} struct")
+    0
+  end
 
   defimpl Inspect, for: __MODULE__ do
     def inspect(%_mod{name: name}, _opts) do

@@ -31,7 +31,7 @@
     "5510000:proceeds_repurchased_agreements",
     "5510000:receipts_from_customer",
     "5510000:clearing_and_guarantee_withdrawal",
-    "factset:net_inc_cf"
+    "factset:net_income"
   ],
   "stock_based_expense": [
     "1510000:2510000:3510000:dividends_from_opex",
@@ -46,7 +46,7 @@
     "6510000:insurance_payments",
     "6510000:underwriting_payments",
     "stock_options",
-    "factset:stk_opt_cf"
+    "factset:CALCULATED{stk_opt_exp,comp_soft}"
   ],
   "operating_expense": [
     "operating_cash_payments",
@@ -65,18 +65,17 @@
     "6510000:reinsurance_payments",
     "6510000:retrocession_payments",
     "6510000:marketing_expenses",
-    "factset:-"
+    "factset:oper_exp"
   ],
   "depreciation_and_amortization": [
     "1510000:4510000:5510000:8510000:decreased_operation",
     "1510000:4510000:5510000:8510000:increased_liabilities",
     "CALCULATED{net_cash_operating_activities,-operating_expense,-stock_based_expense}:2510000:3510000:6510000:",
-    "factset:dep_amort_exp",
-    "factset:dep_exp_cf"
+    "factset:dep_amort_exp"
   ],
   "net_cash_operating": [
     "total_netcash_opex",
-    "factset:oper_cf"
+    "factset:-"
   ],
   "investing_purchases": [
     "1510000:2510000:3510000:5510000:6510000:disposal_investments",
@@ -97,7 +96,7 @@
     "6510000:investment_income",
     "1510000:2510000:3510000:4510000:proceed_interest",
     "4510000:placement_marketable_securities",
-    "factset:invest_purch_sale"
+    "factset:CALCULATED{invest_purch_cf,secs_invest}"
   ],
   "business_acquisitions": [
     "1510000:2510000:3510000:cash_repayments_receipts",
@@ -134,7 +133,7 @@
     "5510000:6510000:proceeds_disposal_ppe",
     "5510000:6510000:proceeds_intangible_assets",
     "4510000:disposal_investment_properties",
-    "factset:sale_assets_bus_cf"
+    "factset:equip_exp"
   ],
   "capex": [
     "1510000:2510000:3510000:5510000:6510000:acquisition_investments",
@@ -165,12 +164,15 @@
     "1510000:2510000:3510000:4510000:disposal_ppe",
     "1510000:2510000:3510000:4510000:disposal_intangible_assets",
     "4510000:deferred_acquisition_cost",
-    "factset:capex"
+    "factset:capex_fix"
   ],
-  "other_investing_activities": "other_flows_from_investing",
+  "other_investing_activities": [
+    "other_flows_from_investing",
+    "factset:CALCULATED{invest_activ_oth,other_investing,invest_sources_cf,-invest_uses_cf}"
+  ],
   "net_cash_investing": [
     "total_netcash_from_investing",
-    "factset:invest_activ_cf"
+    "factset:invest_active_cf"
   ],
   "issuance_stocks": [
     "1510000:2510000:3510000:5510000:bank_loans",
@@ -208,11 +210,11 @@
     "4510000:proceeds_from_bonds",
     "4510000:proceeds_from_new_stocks",
     "4510000:proceeds_from_capital",
-    "factset:-"
+    "factset:stk_sale_cf"
   ],
   "dividends_paid": [
     "dividends_paid",
-    "factset:div_cf"
+    "factset:div_com_cf"
   ],
   "repurchase_stocks": [
     "1510000:2510000:3510000:5510000:bank_loans_payments",
@@ -244,18 +246,18 @@
     "4510000:payments_from_borrowing",
     "4510000:payments_from_interests",
     "4510000:5510000:subordinated_bonds_costs",
-    "factset:-"
+    "factset:stk_purch_cf"
   ],
   "other_financing_activities": [
     "1510000:2510000:3510000:other_borrowings",
     "1510000:2510000:3510000:other_borrowings_payments",
     "1510000:2510000:3510000:sales_from_subsidiaries",
     "1510000:2510000:3510000:4510000:5510000:6510000:other_flows_from_financing",
-    "factset:-"
+    "factset:CALCULATED{fin_uses_cf,other_financing,debt_oth_cf}"
   ],
   "net_cash_financing": [
     "total_netcash_from_financing",
-    "factset:fin_sources_cf"
+    "factset:CALCULATED{fin_sources_cf,fin_uses_cf}"
   ],
   "exchange_rate": [
     "effect_exchange_rate",
@@ -265,6 +267,12 @@
     "total_netcash",
     "factset:chg_cash_cf"
   ],
-  "cash_in_beginning_period": "cash_and_cash_equivalent",
-  "cash_in_end_period": "cashflows"
+  "cash_in_beginning_period": [
+    "cash_and_cash_equivalent",
+    "factset:cash_generic"
+  ],
+  "cash_in_end_period": [
+    "cashflows",
+    "factset:-"
+  ]
 }

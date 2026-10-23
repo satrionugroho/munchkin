@@ -35,8 +35,33 @@ defmodule Munchkin.Engine.Factset.DB do
   end
 
   @impl true
+  def handle_call({:file, [_ | _] = files}, _from, {:file, data}) do
+    Enum.reduce(files, data, fn f, acc ->
+      case File.exists?(f) do
+        true ->
+          [f | acc]
+
+        _ ->
+          :logger.error("cannot find source at #{inspect(f)}")
+          acc
+      end
+    end)
+    |> Enum.uniq()
+    |> then(fn res ->
+      {:reply, "bulk insert success", {:file, res}}
+    end)
+  end
+
+  @impl true
   def handle_call({:file, file}, _from, {:file, data}) do
-    {:reply, file, {:file, [file | data]}}
+    case File.exists?(file) do
+      true ->
+        res = Enum.uniq([file | data])
+        {:reply, file, {:file, res}}
+
+      _ ->
+        {:reply, {:error, "cannot add file"}, {:file, data}}
+    end
   end
 
   @impl true
