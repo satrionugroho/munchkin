@@ -28,6 +28,10 @@ export default class ShareholderYield extends Calculator {
       raw: this.raw_data,
       evaluation: {},
       input,
+      types: {
+        period: 'whole',
+        yield: 'percentage'
+      },
       score,
     }
   }

@@ -31,7 +31,7 @@ export default function EVEBITDALayout(props: CalculationPresentationProps<EVEBI
   }
 
   return (
-    <CalculationLayout title="am_title" description="am_description" calculation={calculation} translation={translation} form={<FormLayout {...props} />}>
+    <CalculationLayout title="evebitda_title" description="evebitda_description" calculation={calculation} translation={translation} form={<FormLayout {...props} />}>
       <div className=" items-center w-full justify-between flex">
         <h1>{getTranslation(translation.general, "evaluation")}</h1>
         <form ref={formRef} onChange={handleChange}>

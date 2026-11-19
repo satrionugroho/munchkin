@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AdvancedRealTimeChart, Studies, Ticker, TickerSymbols } from "react-ts-tradingview-widgets";
 
 export interface TradingViewGlobalProps {
@@ -9,10 +9,6 @@ export interface TradingViewGlobalProps {
 
 export interface TradingViewItemProps extends TradingViewGlobalProps {
   ref: React.Ref<HTMLDivElement>;
-}
-
-export interface TradingViewProps extends TradingViewGlobalProps {
-  type: "analyze" | "ticker";
 }
 
 export interface TradingViewMarketProps extends TradingViewItemProps {
@@ -31,6 +27,14 @@ export function MarketSummary({ symbols, ref }: TradingViewItemProps) {
 }
 
 function WidgetContainer({ symbol, studies = ['RSI@tv-basicstudies', 'MAWeighted@tv-basicstudies'] }: TradingViewMarketProps) {
+  useEffect(() => {
+    const c = document.querySelector('.tradingview-widget-copyright')
+    if (c) {
+      c.classList.add('hidden')
+      console.log(1, { c })
+    }
+  })
+
   if (!symbol) return (
     <div>Error</div>
   )
@@ -40,24 +44,51 @@ function WidgetContainer({ symbol, studies = ['RSI@tv-basicstudies', 'MAWeighted
   )
 }
 
-export default function TradingView({ container, type, symbols, symbol }: TradingViewProps) {
+const parseSymbols = (symbolString: string): TickerSymbols => {
+  if (symbolString !== "") return []
+
+  return symbolString.split(",").map(ss => {
+    return {
+      "proName": ss,
+      "title": "-"
+    }
+  })
+}
+
+export default function TradingView({ container }: TradingViewGlobalProps) {
   const elem = useRef<HTMLDivElement>(null)
+  const [type, setType] = useState<string>("")
+  const [symbols, setSymbols] = useState<TickerSymbols>([])
+  const [symbol, setSymbol] = useState<string>('')
 
   useEffect(() => {
     if (elem && elem.current) {
       const t = elem.current.querySelector('.tradingview-widget-copyright')
+
       if (t) t.classList.add('hidden')
-      console.log({ t })
+
     }
 
     if (container) {
       const t = container.querySelector('.tradingview-widget-copyright')
       if (t) t.classList.add('hidden')
-      console.log({ t })
+
+      if (type === "") {
+        const r = container.dataset.type as string
+        if (r) setType(r)
+      }
+
+      const s = container.dataset.symbol as string
+      if (s && s !== "") setSymbol(s)
+
+      const ss = container.dataset.symbols as string
+      const ps = parseSymbols(ss)
+      if (ss && ss !== "") setSymbols(ps)
+
     }
   }, [container, elem])
 
-  if (type === 'analyze') return (
+  if (type === 'advanced') return (
     <WidgetContainer symbol={symbol} container={container} ref={elem} />
   )
 

@@ -1,3 +1,4 @@
+import { safeDiv as sDiv } from "../utils";
 import { FundamentalData } from "../models";
 
 export type CalculatorType =
@@ -50,9 +51,7 @@ export default class Calculator {
   }
 
   safeDiv(a: number, b: number): number {
-    if (b === 0) return 0.0
-
-    return a / b
+    return sDiv(a, b)
   }
 
   avg(nums: number[]): number {

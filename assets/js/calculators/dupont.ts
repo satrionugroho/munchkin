@@ -24,7 +24,11 @@ export default class Dupont extends Calculator {
       raw: this.raw_data,
       input,
       score,
-      evaluation: {}
+      evaluation: {},
+      types: {
+        score: 'number',
+        period: 'whole',
+      }
     }
   }
 

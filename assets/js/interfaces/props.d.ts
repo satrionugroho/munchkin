@@ -108,6 +108,8 @@ export interface ValuationProps {
   translation: LanguageTranslationSchema;
   calculation: CalculationData;
   dispatch: Function;
+  fundamental?: FundamentalData[];
+  price: PriceModelSchema;
   id: string;
 }
 
@@ -116,6 +118,8 @@ export interface ValuationComponentProps {
   result: CalculationData;
   dispatch: Function;
   translation: LanguageTranslationSchema;
+  fundamental: FundamentalData[];
+  price: PriceModelSchema;
 }
 
 export interface StatementsProps {
@@ -157,8 +161,10 @@ export interface CalculationPresentationLayoutProps<T> {
   calculation: CalculationSchema<T>;
   translation: LanguageTranslationSchema;
   children: React.ReactNode;
-  form: React.ReactNode;
+  form?: React.ReactNode;
   score?: React.ReactNode;
+  input?: React.ReactNode;
+  no_eval?: boolean;
 }
 
 export interface ModelScoreProps {
@@ -289,4 +295,22 @@ export interface ModelInputProps {
   translation: LanguageTranslationSchema;
   data: any[];
   types: Record<string, string>;
+}
+
+export interface QualityLayoutProps {
+  translation: LanguageTranslationSchema;
+  calculation: CalculationData;
+  price: PriceModelSchema;
+  fundamental: FundamentalData[];
+}
+
+export interface QualityComponentProps {
+  active: string;
+  translation: LanguageTranslationSchema;
+  result: CalculationData;
+}
+
+export interface QualityItemProps<T> {
+  calculation: CalculationSchema<T>;
+  translation: LanguageTranslationSchema;
 }

@@ -118,7 +118,8 @@ defmodule MunchkinWeb.TranslationChannel do
       %{key: "overview_tab", name: gettext("Overview")},
       %{key: "general_tab", name: gettext("General")},
       %{key: "statement_tab", name: gettext("Statements")},
-      %{key: "valuation_tab", name: gettext("Valuations")}
+      %{key: "valuation_tab", name: gettext("Valuations")},
+      %{key: "quality_tab", name: gettext("Quality")}
     ]
   end
 
@@ -294,6 +295,30 @@ defmodule MunchkinWeb.TranslationChannel do
       %{key: :mean_intrinsic_value, name: gettext("Intrinsic Fair-Value (Mean)")},
       %{key: :median_intrinsic_value, name: gettext("Intrinsic Fair-Value (Median)")},
       %{key: :bgf_title, name: gettext("Benjamin Graham Model")},
+      %{key: :evebitda_title, name: gettext("EVEBITDA")},
+      %{
+        key: :evebitda_description,
+        name:
+          gettext(
+            "a financial valuation ratio used to measure a company's total value relative to its core operating earnings"
+          )
+      },
+      %{key: :nnwc_title, name: gettext("Net-Working Capital")},
+      %{
+        key: :nnwc_description,
+        name:
+          gettext(
+            "a highly conservative asset-based valuation measure popularized by Benjamin Graham. It estimates what a company’s current assets might be worth in a liquidation-style scenario after applying discounts to less certain assets and subtracting all liabilities in full"
+          )
+      },
+      %{key: :ncav_title, name: gettext("Net-Current Asset Value")},
+      %{
+        key: :ncav_description,
+        name:
+          gettext(
+            "are an important financial metric when evaluating a company's financial health"
+          )
+      },
       %{key: :am_title, name: gettext("Acquirer's Multiple")},
       %{
         key: :am_description,
@@ -307,6 +332,121 @@ defmodule MunchkinWeb.TranslationChannel do
       %{
         key: :bgf_description,
         name: gettext("Formula from The Intelligent Investor and Security Analysis.")
+      },
+      %{
+        key: :piotrosky_description,
+        name:
+          gettext(
+            "To determine strength of firm's financial position. Score between 0 - 9; the higher the score, the better."
+          )
+      },
+      %{
+        key: :piotrosky_title,
+        name: gettext("Piotrosky F-Score")
+      },
+      %{
+        key: :shareholder_yield_description,
+        name:
+          gettext(
+            "3 ways that profits can be returned to shareholders - (1) Dividends, (2) Stock buyback, (3) Debt paydown."
+          )
+      },
+      %{
+        key: :shareholder_yield_title,
+        name: gettext("Shareholder's Yield")
+      },
+      %{
+        key: :beneish_description,
+        name:
+          gettext(
+            "To determine whether a company has manipulated its profits; a score greater than -2.22 means possible/likely manipulation, while a score greater than -1.78 indicates a strong likelihood of manipulation."
+          )
+      },
+      %{
+        key: :beneish_title,
+        name: gettext("Beneish M-Score")
+      },
+      %{
+        key: :altman_description,
+        name:
+          gettext(
+            "Predictor of bankruptcy, originally developed for manufacturing companies; score >= 3.0 means safe, score 2.7 - 3.0 means probably safe, score 1.8 - 2.7 means company is likely to bankrupt within 2 years, score <= 1.8 means highly likely to be bankrupt"
+          )
+      },
+      %{
+        key: :altman_title,
+        name: gettext("Altman Z-Score")
+      },
+      %{
+        key: :dupont_description,
+        name: gettext("To determine the valuation of a company if it were to be liquidated.")
+      },
+      %{
+        key: :dupont_title,
+        name: gettext("Dupont Analysis")
+      },
+      %{
+        key: :unholy_description,
+        name:
+          gettext(
+            "Uses three risk factors to identify stocks that might be overvalued, financially weak and poorly managed."
+          )
+      },
+      %{
+        key: :unholy_title,
+        name: gettext("Unholy Trinity")
+      },
+      %{
+        key: :bs_accrual_description,
+        name:
+          gettext(
+            "Earnings growth due to accrual growth is not sustainable. Safe = -10% to 10%; Warning = -25% to - 10% or 10% to 25%; Danger = <-25% or >25%"
+          )
+      },
+      %{
+        key: :bs_accrual_title,
+        name: gettext("Balance Sheet Accruals")
+      },
+      %{
+        key: :cf_accrual_description,
+        name:
+          gettext(
+            "Earnings growth due to accrual growth is not sustainable. Safe = -10% to 10%; Warning = -25% to - 10% or 10% to 25%; Danger = <-25% or >25%"
+          )
+      },
+      %{
+        key: :cf_accrual_title,
+        name: gettext("Cashflow Accruals")
+      },
+      %{
+        key: :sloan_description,
+        name:
+          gettext(
+            "Earnings growth due to accrual growth is not sustainable. Safe = -10% to 10%; Warning = -25% to - 10% or 10% to 25%; Danger = <-25% or >25%"
+          )
+      },
+      %{
+        key: :sloan_title,
+        name: gettext("Sloan Ratio")
+      },
+      %{
+        key: :tlta_description,
+        name: gettext("Common measure of company's leverage")
+      },
+      %{
+        key: :tlta_title,
+        name: gettext("Total Liabilities / Total Assets")
+      },
+      %{
+        key: :magic_formula_description,
+        name:
+          gettext(
+            "Screen cheap stocks with a high earnings yield and high return on capital for a given basket of market cap"
+          )
+      },
+      %{
+        key: :magic_formula_title,
+        name: gettext("Magic FOrmula")
       },
       %{key: :fully_diluted_eps, name: gettext("Fully Diluted EPS")},
       %{key: :pe_stock_growth, name: gettext("PE of Stock with 0% Growth")},
@@ -327,7 +467,57 @@ defmodule MunchkinWeb.TranslationChannel do
       %{key: :pe_value, name: gettext("P/E Value")},
       %{key: :peg_value, name: gettext("P/EG Value")},
       %{key: :ev_ebitda, name: gettext("EV/EBITDA")},
-      %{key: :rolling_value, name: gettext("Rolling Growth")}
+      %{key: :rolling_value, name: gettext("Rolling Growth")},
+      %{key: :nnwc, name: gettext("Net-Working Capital")},
+      %{key: :ncav, name: gettext("Net-Asset Capital")},
+      %{key: :inventory, name: gettext("Inventory")},
+      %{key: :restricted_cash, name: gettext("Restricted Cash")},
+      %{key: :total_receivables, name: gettext("Total Receivables")},
+      %{key: :evs, name: gettext("EV/S")},
+      %{key: :povere, name: gettext("P/E")},
+      %{key: :pfcf, name: gettext("P/FCF")},
+      %{key: :pbv, name: gettext("P/B")},
+      %{key: :avg_5y, name: gettext("5Y AVG")},
+      %{key: :yield, name: gettext("Yield's")},
+      %{key: :buyback_yield, name: gettext("Buyback Yield")},
+      %{key: :dividend_yield, name: gettext("Dividend Yield")},
+      %{key: :possible_manipulation, name: gettext("Possible manipulation (> -2.22)")},
+      %{key: :strong_manipulation, name: gettext("Strong manipulation (> -1.78)")},
+      %{key: :day_sales_receivables, name: gettext("Days Sales in Receivables")},
+      %{key: :asset_quality, name: gettext("Asset Quality")},
+      %{key: :sales_growth, name: gettext("Sales Growth")},
+      %{key: :depreciation, name: gettext("Depreciation Index")},
+      %{key: :sales_ga, name: gettext("Sales, General and Administrative")},
+      %{key: :total_accruals, name: gettext("Total accruals to Total Assets")},
+      %{key: :net_receivables, name: gettext("Net Receivables")},
+      %{key: :net_ppe, name: gettext("Net PPE")},
+      %{key: :sga_expenses, name: gettext("SG&A Expenses")},
+      %{key: :total_current_asset, name: gettext("Total current asset")},
+      %{key: :total_current_liabilities, name: gettext("Total current liabilities")},
+      %{key: :working_capital, name: gettext("Working Capital")},
+      %{key: :restricted_earning, name: gettext("Restricted Earning")},
+      %{key: :working_total_asset, name: gettext("Working Capital / Total Assets")},
+      %{key: :restircted_earning_total_asset, name: gettext("Retained Earning / Total Asset")},
+      %{key: :ebit_total_asset, name: gettext("EBIT / Total Assets")},
+      %{key: :mv_total_liabilities, name: gettext("MV of Equity / BV of Total Liabilities")},
+      %{key: :sales_total_asset, name: gettext("Sales / Total Assets")},
+      %{key: :high_bankrupt, name: gettext("Highly likely to be bankrupt (<= 1.8)")},
+      %{key: :likely_bankrupt, name: gettext("Likely to be bankrupt (1.8 - 2.7)")},
+      %{key: :net_profit, name: gettext("Net Profit Margin")},
+      %{key: :equity_multiplier, name: gettext("Equity Multiplier")},
+      %{key: :shareholders_equity, name: gettext("Total Shareholder's Equity")},
+      %{key: :ok, name: gettext("Total Shareholder's Equity")},
+      %{key: :price_to_sales, name: gettext("Price to Sales Ratio")},
+      %{key: :f_score, name: gettext("Piotrosky F-Score")},
+      %{key: :total_asset, name: gettext("Total Assets")},
+      %{key: :net_operating_asset, name: gettext("Net Operating Assets")},
+      %{key: :total_debt, name: gettext("Total Debt")},
+      %{key: :condition, name: gettext("Condition (Check)")},
+      %{key: :operating, name: gettext("Cashflow from Operations")},
+      %{key: :investing, name: gettext("Cashflow from Investing")},
+      %{key: :earning_yield, name: gettext("Earning Yield")},
+      %{key: :return_on_capital, name: gettext("Return on Capital")},
+      %{key: :net_fixed_asset, name: gettext("Net Fixed Assets")}
     ]
   end
 
@@ -353,7 +543,26 @@ defmodule MunchkinWeb.TranslationChannel do
       %{key: "tlta_abbr", name: gettext("TLTA")},
       %{key: "unholy_abbr", name: gettext("Unholy Trinity")},
       %{key: "bgf_abbr", name: gettext("BGF")},
-      %{key: "am_abbr", name: gettext("AM")}
+      %{key: "am_abbr", name: gettext("AM")},
+      %{key: "accruals", name: gettext("Accruals")},
+      %{key: "asset_turnover", name: gettext("Asset Turnover")},
+      %{key: "cogs", name: gettext("Cost of Good Sold")},
+      %{key: "current_ratio", name: gettext("Current Ratio")},
+      %{key: "gross_margin", name: gettext("Gross Margin")},
+      %{key: "leverage", name: gettext("Leverage")},
+      %{key: "roa", name: gettext("Return of Asset")},
+      %{key: "sales", name: gettext("Sales")},
+      %{key: "profitability", name: gettext("Profitability")},
+      %{key: "positive_roa", name: gettext("Posifive ROA")},
+      %{key: "positive_ocf", name: gettext("Positive OCF")},
+      %{key: "positive_change_roa", name: gettext("Positive change in ROA")},
+      %{key: "leverage_liquidity", name: gettext("Leverage, Liquidity, and Source of funds")},
+      %{key: "reduction", name: gettext("Reduction in leverage")},
+      %{key: "increase_current_ratio", name: gettext("Increase in current ratio")},
+      %{key: "new_shares", name: gettext("No new shares issued")},
+      %{key: "operating_efficiency", name: gettext("Operating Efficiency")},
+      %{key: "positive_gross_margin", name: gettext("Positive change in gross margin")},
+      %{key: "positive_asset_change", name: gettext("Positive change in asset turnover")}
     ]
   end
 

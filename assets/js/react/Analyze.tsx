@@ -17,6 +17,7 @@ import Loading from "./components/Loading";
 import { getTranslation } from "./reducers/utils";
 import calculationReducer from "./reducers/calculation";
 import availableCalculations from "../calculators";
+import QualityLayout from "./items/Quality";
 
 
 function MainComponent({ active, data, translation, price, calculation, calculationDispatch }: AnalyzeComponentProps) {
@@ -34,13 +35,19 @@ function MainComponent({ active, data, translation, price, calculation, calculat
 
   if (active === 'valuation') {
     return (
-      <ValuationItem id="valuation_item" translation={translation} calculation={calculation} dispatch={calculationDispatch} />
+      <ValuationItem id="valuation_item" price={price} translation={translation} calculation={calculation} dispatch={calculationDispatch} fundamental={data.fundamental} />
     )
   }
 
   if (active === 'overview') {
     return (
       <Overview data={price} translation={translation} fundamental={data.fundamental} />
+    )
+  }
+
+  if (active === 'quality') {
+    return (
+      <QualityLayout price={price} translation={translation} fundamental={data.fundamental} calculation={calculation} />
     )
   }
 
@@ -123,7 +130,7 @@ const configurePriceChannel = (channel: Channel, dispatch: Function) => {
 }
 
 export default function Analyze({ container, socket }: AnalyzeProps) {
-  const tabs = ['overview', 'general', 'statement', 'valuation']
+  const tabs = ['overview', 'general', 'statement', 'valuation', 'quality']
 
   const [active, setActive] = useState<string>("overview")
   const [loading, setLoading] = useState<boolean>(true)

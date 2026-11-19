@@ -6,6 +6,7 @@ defmodule MunchkinWeb.DataSocket do
   channel("transaction:*", MunchkinWeb.TransactionChannel)
   channel("language:*", MunchkinWeb.TranslationChannel)
   channel("portfolio:*", MunchkinWeb.PortfolioChannel)
+  channel("searchTicker:*", MunchkinWeb.SearchTickerChannel)
   channel("test:*", MunchkinWeb.TestChannel)
 
   def connect(params, socket, %{session: session}) do

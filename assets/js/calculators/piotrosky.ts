@@ -24,13 +24,17 @@ export default class Piotrosky extends Calculator {
       raw: this.raw_data,
       input,
       score,
+      types: {
+        period: 'whole',
+        score: 'number',
+      },
       evaluation: undefined
     }
   }
 
   private calculate_score(inputs: PiotroskyModelInput[]): PiotroskyModelScore[] {
     return inputs.map((i: PiotroskyModelInput) => {
-      const score = [Object.values(i.operating_efficiency), Object.values(i.leverage_liquidity), Object.values(i.operating_efficiency)].flat().filter(Boolean).length
+      const score = [Object.values(i.operating_efficiency), Object.values(i.leverage_liquidity), Object.values(i.profitability)].flat().filter(Boolean).length
 
       return {
         period: i.period,
@@ -88,6 +92,7 @@ export default class Piotrosky extends Calculator {
       const average_asset = this.avg([prev_asset, total_assets])
 
       return {
+        period: this.parsePeriod(f.period),
         roa: f.income_statement.return_of_asset(f.balance_sheet.total_assets),
         operating_cashflow,
         total_assets,

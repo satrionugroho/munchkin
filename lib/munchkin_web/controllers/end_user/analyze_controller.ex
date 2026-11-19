@@ -11,7 +11,7 @@ defmodule MunchkinWeb.EndUser.AnalyzeController do
     render(conn, :index, form: form)
   end
 
-  def show(conn, %{"ticker" => id}) do
+  def show(conn, %{"id" => id}) do
     case String.contains?(id, ".") do
       false ->
         ticker = Inventory.transform_ticker(id)

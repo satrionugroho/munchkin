@@ -58,11 +58,8 @@ defmodule MunchkinWeb.Router do
     pipe_through(:authenticated_user)
 
     get("/", HomeController, :index)
-    get("/analyzetest", AnalyzeController, :test)
-    get("/analyze/:ticker", AnalyzeController, :show)
 
-    live("/analyze", AnalyzeLive)
-
+    resources("/analyze", AnalyzeController, only: [:index, :show])
     resources("/portfolio", PortfolioController, only: [:index])
 
     get("/transactions/find-ticker", TransactionController, :find)

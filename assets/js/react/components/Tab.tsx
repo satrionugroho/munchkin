@@ -26,6 +26,10 @@ function TabItem({ activated, onClick, name, id, kind = 'plain', background = 'b
     <a role="tab" className={`tab ${activated === id ? 'tab-active bg-primary cursor-auto' : background}`} onClick={onClick}>{name}</a>
   )
 
+  if (kind === 'error') return (
+    <a role="tab" className={`tab ${activated === id ? 'tab-active bg-error cursor-auto' : background}`} onClick={onClick}>{name}</a>
+  )
+
   return (
     <a role="tab" className={`tab ${activated === id ? 'tab-active' : background}`} onClick={onClick}>{name}</a>
   )

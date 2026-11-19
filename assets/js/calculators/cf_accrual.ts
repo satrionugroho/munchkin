@@ -27,7 +27,12 @@ export default class CFAccrual extends Calculator {
       raw: this.raw_data,
       input,
       score,
-      evaluation: {}
+      evaluation: {},
+      types: {
+        score: 'number',
+        period: 'whole',
+        condition: 'string'
+      }
     }
   }
 

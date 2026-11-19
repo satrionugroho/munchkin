@@ -27,10 +27,10 @@ function FormLayout({ translation, calculation, dispatch }: CalculationFormProps
   return (
     <form onSubmit={handleSubmit}>
       <Input name="growth_rate" label={getTranslation(translation.general, "growth_rate")} type="number" step={0.01} min={0} max={1} defaultValue={calculation.raw.growth_rate} />
-      <Input name="stock_growth" label={getTranslation(translation.general, "stock_growth")} type="number" step={0.01} min={0} max={1} defaultValue={calculation.raw.stock_growth} />
+      <Input name="stock_growth" label={getTranslation(translation.general, "stock_growth")} type="number" step={0.1} min={0} max={10} defaultValue={calculation.raw.stock_growth} />
       <Input name="growth_multiplier" label={getTranslation(translation.general, "growth_multiplier")} type="number" max={1} min={0} step={0.01} defaultValue={calculation.raw.growth_multiplier} />
-      <Input name="minimum_rate_return" label={getTranslation(translation.general, "minimum_rate_return")} type="number" max={1} min={0} step={0.01} defaultValue={calculation.raw.minimum_rate_return} />
-      <Input name="corporate_bond_rate" label={getTranslation(translation.general, "corporate_bond_rate")} type="number" max={1} min={0} step={0.01} defaultValue={calculation.raw.corporate_bond_rate} />
+      <Input name="minimum_rate_return" label={getTranslation(translation.general, "minimum_rate_return")} type="number" max={10} min={0} step={0.1} defaultValue={calculation.raw.minimum_rate_return} />
+      <Input name="corporate_bond_rate" label={getTranslation(translation.general, "corporate_bond_rate")} type="number" max={10} min={0} step={0.1} defaultValue={calculation.raw.corporate_bond_rate} />
       <Input name="period" label={getTranslation(translation.general, "period")} type="number" max={10} min={0} step={1} defaultValue={calculation.raw.period} />
       <div>
         <button className="btn btn-primary">{getTranslation(translation.general, "calculate")}</button>

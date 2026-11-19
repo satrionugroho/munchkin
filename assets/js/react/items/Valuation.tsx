@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 
 import { ValuationProps, ValuationComponentProps, CalculationSchema, TabItemProps } from "../../interface";
-import availableCalculations, { EVEBITDA as EVEBITDAModel, AcquirerMultiple, BenjaminGrahamModel, DiscountedCashflowModel, DividendDiscountedModel, EarningPowerValueModel, PriceEarningGrowthModel } from '../../calculators';
+import availableCalculations, { EVEBITDA as EVEBITDAModel, NetWorkingCapital as NNWCModel, NetCurrentAssetValue as NCAVModel, AcquirerMultiple, BenjaminGrahamModel, DiscountedCashflowModel, DividendDiscountedModel, EarningPowerValueModel, PriceEarningGrowthModel } from '../../calculators';
 
 import Tab from '../components/Tab';
 import DiscountedCashflow from './calculations/DiscountedCashflow';
@@ -13,8 +13,12 @@ import { getTranslation } from '../reducers/utils';
 import BenjaminGrahamLayout from './calculations/BenjaminGraham';
 import AcquirerLayout from './calculations/Aquirer';
 import EVEBITDALayout from './calculations/EVEBITDA';
+import NetWorkingCapitalLayout from './calculations/NetWorking';
+import NetAssetLayout from './calculations/NetAsset';
+import ValuationOverview from './calculations/ValuationOverview';
+import { FundamentalData } from '../../models';
 
-function ValuationComponent({ active, result, translation, dispatch }: ValuationComponentProps) {
+function ValuationComponent({ active, result, translation, dispatch, fundamental, price }: ValuationComponentProps) {
   useEffect(() => {
     console.log('changed!', { result })
   }, [result])
@@ -49,18 +53,32 @@ function ValuationComponent({ active, result, translation, dispatch }: Valuation
     <EVEBITDALayout calculation={result.evebitda as CalculationSchema<EVEBITDAModel>} translation={translation} dispatch={dispatch} />
   )
 
+  if (active === 'nnwc' && result.nnwc) return (
+    <NetWorkingCapitalLayout calculation={result.nnwc as CalculationSchema<NNWCModel>} translation={translation} dispatch={dispatch} />
+  )
+
+  if (active === 'ncav' && result.ncav) return (
+    <NetAssetLayout calculation={result.ncav as CalculationSchema<NCAVModel>} translation={translation} dispatch={dispatch} />
+  )
+
   return (
-    <div>On Progress</div>
+    <ValuationOverview price={price} calculation={result} translation={translation} dispatch={dispatch} id="valuation-overview" fundamental={fundamental} />
   )
 }
 
-export default function ValuationItem({ calculation, translation, dispatch }: ValuationProps) {
+export default function ValuationItem({ calculation, translation, dispatch, fundamental, price }: ValuationProps) {
   const [active, setActive] = useState<string>("summary")
   const [enabled, setEnabled] = useState<string>("all")
   const [items, setItems] = useState<TabItemProps[]>([])
 
   useEffect(() => {
     if (items.length === 0) {
+      const summaryTab = {
+        name: getTranslation(translation.general, 'summary_abbr'),
+        id: 'summary',
+        background: 'bg-blue-900',
+        color: 'primary',
+      }
       const tI: TabItemProps[] = availableCalculations.filter(a => a.type === 'valuation').map(c => {
         const background = c.type === 'valuation' ? 'bg-blue-900' : c.type === 'qualitative' ? 'bg-rose-900' : 'bg-neutral-800'
         return {
@@ -70,7 +88,7 @@ export default function ValuationItem({ calculation, translation, dispatch }: Va
           background,
         }
       })
-      setItems(tI)
+      setItems([summaryTab, ...tI])
     }
 
   }, [enabled, translation])
@@ -86,7 +104,7 @@ export default function ValuationItem({ calculation, translation, dispatch }: Va
   return (
     <Tab id="valuation-container" active={active} onClick={handleClick} type="lift" items={items}>
       <div className='bg-base-200 px-3 py-4'>
-        <ValuationComponent active={active} result={calculation} translation={translation} dispatch={dispatch} />
+        <ValuationComponent active={active} result={calculation} price={price} translation={translation} dispatch={dispatch} fundamental={fundamental as FundamentalData[]} />
       </div>
     </Tab>
   )

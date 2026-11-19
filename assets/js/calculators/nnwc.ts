@@ -31,7 +31,12 @@ export default class NetWorkingCapital extends Calculator {
     return {
       raw: this.raw_data,
       score,
-      evaluation
+      evaluation,
+      types: {
+        nnwc: 'currency',
+        fair_value: 'currency',
+        period: 'whole'
+      }
     }
   }
 

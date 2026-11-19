@@ -27,7 +27,12 @@ export default class SloanRatio extends Calculator {
       raw: this.raw_data,
       input,
       score,
-      evaluation: {}
+      evaluation: {},
+      types: {
+        confition: 'string',
+        period: 'whole',
+        score: 'number'
+      }
     }
   }
 

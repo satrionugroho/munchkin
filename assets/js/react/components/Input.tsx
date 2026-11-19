@@ -27,10 +27,24 @@ export default function Input(props: InputProps) {
   )
 
   if (props.type === 'async-select') return (
-    <AsyncSelect name={props.name} classNames={{
-      container: () => 'bg-base-100!',
-      control: (state) => state.isFocused ? 'bg-base-200!' : 'bg-base-100!'
-    }} placeholder={props.placeholder} defaultOptions loadOptions={props.loadOptions} />
+    // <AsyncSelect name={props.name} classNames={{
+    //   container: () => 'bg-base-100!',
+    //   control: (state) => state.isFocused ? 'bg-base-200!' : 'bg-base-100!'
+    // }} placeholder={props.placeholder} defaultOptions loadOptions={props.loadOptions} />
+
+    <AsyncSelect name={props.name}
+      theme={(theme) => ({
+        ...theme,
+        colors: {
+          ...theme.colors,
+          primary: 'bg-primary',
+          neutral0: 'var(--color-base-200)',
+          neutral5: 'var(--color-base-100)',
+          primary25: 'var(--color-base-100)',
+          neutral80: 'var(--color-neutral-content)',
+        }
+      })}
+      placeholder={props.placeholder} defaultOptions loadOptions={props.loadOptions} />
   )
 
   return (

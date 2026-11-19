@@ -27,7 +27,12 @@ export default class NetCurrentAssetValue extends Calculator {
       raw: this.raw_data,
       input: this.raw_data,
       score,
-      evaluation
+      evaluation,
+      types: {
+        ncav: 'currency',
+        fair_value: 'currency',
+        period: 'whole'
+      }
     }
   }
 

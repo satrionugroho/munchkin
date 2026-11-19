@@ -39,7 +39,13 @@ export default class Altman extends Calculator {
       raw: this.raw_data,
       input,
       score,
-      evaluation: {}
+      evaluation: {},
+      types: {
+        score: 'number',
+        period: 'whole',
+        high_bankrupt: 'boolean',
+        likely_bankrupt: 'boolean'
+      }
     }
   }
 

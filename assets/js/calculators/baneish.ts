@@ -48,7 +48,13 @@ export default class Beneish extends Calculator {
       raw: this.raw_data,
       score,
       evaluation: {},
-      input
+      input,
+      types: {
+        period: 'whole',
+        score: 'number',
+        possible_manipulation: 'string',
+        string_manipulation: 'string'
+      }
     }
   }
 

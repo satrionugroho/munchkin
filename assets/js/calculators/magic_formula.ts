@@ -27,7 +27,12 @@ export default class MagicFormula extends Calculator {
       raw: this.raw_data,
       input,
       score,
-      evaluation: {}
+      evaluation: {},
+      types: {
+        period: 'whole',
+        earning_yield: 'number',
+        return_on_capital: 'number'
+      }
     }
   }
 

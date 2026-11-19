@@ -44,10 +44,10 @@ export default function RawData({ data, translation }: RawDataItemProps) {
   return (
     <Collapsible title="RAW Data">
       <div className="flex mt-4 w-full">
-        <div className="flex flex-col w-1/5">
-          <div className="h-12">&nbsp;</div>
+        <div className="flex flex-col items-center w-1/5">
+          <div className="w-[210px] h-12 items-center flex font-bold" key="raw_period">{getTranslation(translation.general, "period")}</div>
           {row.map((p, i) => (
-            <div className="w-[210px] h-12 font-bold" key={i}>{getTranslation(translation.general, p)}</div>
+            <div className="w-[210px] h-12 font-bold items-center flex" key={i}>{getTranslation(translation.general, p)}</div>
           ))}
         </div>
         <div className="flex flex-col overflow-x-scroll w-[2000px]">

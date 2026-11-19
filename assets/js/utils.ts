@@ -6,6 +6,7 @@ export interface CurrencyOptions {
   unitDisplay?: "short" | "long" | "narrow"
   compactDisplay?: "short" | "long"
   notation?: "standard" | "scientific" | "engineering" | "compact"
+  forceCompact?: boolean;
   lang?: string;
 }
 
@@ -37,14 +38,14 @@ const parseCurrencyOptions = (options: CurrencyOptions): Intl.NumberFormatOption
 export const currencyFormatter = (num: number, options: CurrencyOptions = {}) => {
   const currency = options.currency || 'IDR'
   const lang = options.lang || 'en-US'
+  const forceCompact = !!options.forceCompact
 
   if (!num || Number.isNaN(num)) return `${currency} 0`
 
   const opts = parseCurrencyOptions(options)
 
-
   if (!Number.isFinite(num)) return 'N/A'
-  if (num > 10_000_000_000) {
+  if (num > 10_000_000_000 && forceCompact) {
     const y = new Intl.NumberFormat(lang, { ...opts, notation: "compact" })
     return y.format(num).toUpperCase()
   }
@@ -58,7 +59,19 @@ export const percentageFormatter = (num: number, options: PercentageOptions) => 
   const maximumFractionDigits = options.maximumFractionDigits || 2
   const minimumFractionDigits = options.minimumFractionDigits
 
+  if (Number.isNaN(num)) return '-'
+  if (!Number.isFinite(num)) return 'N/A'
+
   return new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits, minimumFractionDigits }).format(num)
+}
+
+export const multiplierFormatter = (num: number, options: PercentageOptions) => {
+  const lang = options.lang || 'en-US'
+  const maximumFractionDigits = options.maximumFractionDigits || 2
+  const minimumFractionDigits = options.minimumFractionDigits
+  const str = new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits, minimumFractionDigits }).format(num)
+
+  return `${str} x`
 }
 
 export const numberFormatter = (num: number, options: PercentageOptions) => {
@@ -90,9 +103,10 @@ export const valuePresentation = (val: number | string, presentation: string, ex
 }
 
 export const getData = (data: any, key: string, type: string, expected: string): string => {
-  const val = data[key as keyof typeof data]
+  if (!data) return 'N/A'
 
   if (Object.keys(data).includes(key)) {
+    const val = data[key as keyof typeof data]
     if (key === 'period') {
       if (val === Number.MAX_SAFE_INTEGER) return 'LTM'
       if (val === Number.MIN_SAFE_INTEGER) return 'LTM'
@@ -105,7 +119,45 @@ export const getData = (data: any, key: string, type: string, expected: string):
     }
     if (typeof val === 'string') return val
     return '-'
+  } else {
+    console.log({ type, key })
   }
 
   return 'N/A'
+}
+
+export function safeDiv(a: number, b: number): number {
+  if (b === 0) return 0
+
+  return a / b
+}
+
+export function sum(arr: number[]): number {
+  return arr.reduce((acc: number, val: number) => acc + val, 0)
+}
+
+export function average(arr: number[]): number {
+  if (arr.length === 0) return 0
+
+  return sum(arr) / arr.length
+}
+
+export function median(arr: number[]): number {
+  const len = arr.length
+  if (arr.length === 0) return 0
+
+  const sorted = [...arr].sort((a, b) => a - b)
+  const mid = Math.floor(len / 2)
+  return len % 2 !== 0 ? sorted[mid] : average([sorted[mid - 1], sorted[mid + 1]])
+}
+
+export function mean(arr: number[]): number {
+  return average(arr)
+}
+
+export function net_present_value(arr: number[], discount: number): number {
+  return arr.reduce((acc: number, curr: number, index: number) => {
+    const period = index + 1
+    return acc + (curr / Math.pow(1 + discount, period))
+  }, 0)
 }

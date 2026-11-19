@@ -56,7 +56,6 @@ export default function ModelScore({ data, translation, types }: ModelScoreProps
       setRow(r)
     }
 
-
   }, [data])
 
   const getAdditionalClass = (period: number, year: number): string => {

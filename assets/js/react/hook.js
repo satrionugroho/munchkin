@@ -7,6 +7,7 @@ import Analyze from "./Analyze"
 import Transaction from "./Transaction"
 import CreateTransaction from "./CreateTransaction"
 import Portfolio from "./Portfolio"
+import SearchTicker from "./SearchTicker"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const dataSocket = new Socket("/socket", { params: { _csrf_token: csrfToken } })
@@ -41,6 +42,9 @@ export const ReactHook = {
       return
     } else if (name === 'Portfolio') {
       createComponent(this.el, Portfolio)
+      return
+    } else if (name === 'SearchTicker') {
+      createComponent(this.el, SearchTicker)
       return
     } else {
       console.warn('cannot find the application with name', name)

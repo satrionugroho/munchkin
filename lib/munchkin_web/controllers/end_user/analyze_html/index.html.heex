@@ -1,25 +1,21 @@
 <div class="w-full">
-  <.title title="Analyze" description="Get your detailed analize for a stocks, ETF, etc." />
+  <.title title={gettext("Analyze")} description={gettext("Get your detailed analize for a stocks, ETF, etc.")}/>
 
   <div class="w-full mt-5">
-    <.form for={@form} method="get" class="w-full" id="form">
-      <input
-        type="hidden"
-        value={Plug.CSRFProtection.get_csrf_token_for("/analyze")}
-        name="_csrf_token"
-      />
+    <h1 class="w-full mb-2 text-2xl font-bold">{gettext("IDX Chart Data")}</h1>
 
-      <.input
-        name="target"
-        autocomplete="off"
-        label="Enter your desired ticker"
-        placeholder="BBCA.JK"
-        info="You can add more info in here"
-        field={@form[:ticker]}
-      />
-      <.button type="button" variant="primary" phx-click={JS.dispatch("sunder", to: "#form")}>
-        {gettext("Analyze")}
-      </.button>
-    </.form>
+    <div class="w-full mt-5">
+      <div class="w-full" id="searchTicker" phx-hook="ReactHook" data-application="SearchTicker"></div>
+    </div>
+
+    <%!-- <div class="w-full h-[40vh] mt-6" id="idxChart" phx-hook="ReactHook" data-application="TradingViewWidget" data-symbol="IDX:COMPOSITE" data-type="advanced"></div> --%>
+    <div class="w-full h-[40vh]">
+    </div>
+
+    <div id="idx-performance">
+    IDX Performance
+    </div>
   </div>
+
+
 </div>

@@ -25,7 +25,12 @@ export default class UnholyTrinity extends Calculator {
       raw: this.raw_data,
       input,
       score,
-      evaluation: {}
+      evaluation: {},
+      types: {
+        period: 'whole',
+        score: 'number',
+        ok: 'boolean'
+      }
     }
   }
 
