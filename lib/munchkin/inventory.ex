@@ -194,8 +194,6 @@ defmodule Munchkin.Inventory do
     repo = Keyword.get(opts, :repo, Repo)
     type_id = Keyword.get(opts, :type)
     start_date = Keyword.get(opts, :start_date)
-    default_fields = TradeHistory.__schema__(:fields)
-    fields = Keyword.get(opts, :fields, default_fields)
 
     try do
       id = String.to_integer(ticker_and_exchange)
@@ -216,16 +214,7 @@ defmodule Munchkin.Inventory do
             )
         end
 
-      case Keyword.get(opts, :output) do
-        :sql ->
-          repo.to_sql(:all, from(q in query, select: ^fields))
-
-        :map ->
-          repo.all(from(q in query, select: map(q, ^fields)))
-
-        _ ->
-          repo.all(from(q in query, select: ^fields))
-      end
+      asset_trade_history_output(repo, query, opts)
     rescue
       ArgumentError ->
         [ticker, exchange] = split_ticker_and_exchange(ticker_and_exchange)
@@ -266,16 +255,23 @@ defmodule Munchkin.Inventory do
               )
           end
 
-        case Keyword.get(opts, :output) do
-          :sql ->
-            repo.to_sql(:all, from(q in query, select: ^fields))
+        asset_trade_history_output(repo, query, opts)
+    end
+  end
 
-          :map ->
-            repo.all(from(q in query, select: map(q, ^fields)))
+  defp asset_trade_history_output(repo, query, opts) do
+    default_fields = TradeHistory.__schema__(:fields)
+    fields = Keyword.get(opts, :fields, default_fields)
 
-          _ ->
-            repo.all(from(q in query, select: ^fields))
-        end
+    case Keyword.get(opts, :output) do
+      :sql ->
+        repo.to_sql(:all, from(q in query, select: ^fields))
+
+      :map ->
+        repo.all(from(q in query, select: map(q, ^fields)), timeout: :infinity)
+
+      _ ->
+        repo.all(from(q in query, select: ^fields), timeout: :infinity)
     end
   end
 
@@ -341,6 +337,91 @@ defmodule Munchkin.Inventory do
         repo.one(query)
     end
   end
+
+  def trades_histories(opts \\ []) do
+    now = Date.utc_today()
+    date = now |> Date.shift(year: -1)
+    output = Keyword.get(opts, :output, :struct)
+    exchange = Keyword.get(opts, :exchanges, ["JK"])
+    key = "trades_histories_#{output}"
+    repo = Keyword.get(opts, :repo, Munchkin.Repo)
+    query = trades_histories_query(date, output, exchange)
+
+    case Keyword.get(opts, :output) do
+      :sql ->
+        repo.to_sql(:all, from(q in query))
+
+      :map ->
+        Munchkin.Cache.get_or_update_with_ttl(
+          key,
+          fn ->
+            repo.all(from(q in query), timeout: :infinity)
+            |> then(fn x -> {:ok, x} end)
+          end,
+          :timer.minutes(10)
+        )
+
+      _ ->
+        Munchkin.Cache.get_or_update_with_ttl(
+          key,
+          fn ->
+            repo.all(from(q in query), timeout: :infinity)
+            |> then(fn x -> {:ok, x} end)
+          end,
+          :timer.minutes(10)
+        )
+    end
+  end
+
+  defp trades_histories_query(date, :map, [_ | _] = exchanges) do
+    from(t in TradeHistory,
+      join: at in AssetTicker,
+      on: at.asset_id == t.asset_id,
+      join: a in Asset,
+      on: a.id == t.asset_id,
+      where: a.type_id == ^AssetType.stock(),
+      where: at.exchange in ^exchanges and t.date > ^date,
+      select: %{
+        open: type(t.open, :integer),
+        high: type(t.high, :integer),
+        low: type(t.low, :integer),
+        close: type(t.close, :integer),
+        volume: type(t.volume, :integer),
+        date: t.date,
+        default_ticker: at.ticker,
+        ask: type(t.ask, :integer),
+        ask_volume: type(t.ask_volume, :integer),
+        bid: type(t.bid, :integer),
+        bid_volume: type(t.bid_volume, :integer),
+        frequency: type(t.frequency, :integer),
+        asset_id: t.asset_id,
+        shares: type(t.shares, :integer)
+      }
+    )
+  end
+
+  defp trades_histories_query(date, _, [_ | _] = exchanges) do
+    from(t in TradeHistory,
+      join: a in AssetTicker,
+      on: a.asset_id == t.asset_id,
+      where: a.exchange in ^exchanges and t.date > ^date,
+      select: %{t | default_ticker: a.ticker}
+    )
+  end
+
+  defp trades_histories_query(data, output, exchange),
+    do: trades_histories_query(data, output, [exchange])
+
+  defp cast_trade_histories({:ok, histories}, :map, opts) do
+    default_fields = TradeHistory.__schema__(:fields)
+    fields = Keyword.get(opts, :fields, default_fields)
+
+    Stream.map(histories, &Map.take(&1, fields))
+    |> Enum.to_list()
+  end
+
+  defp cast_trade_histories({:ok, histories}, _, _), do: histories
+  defp cast_trade_histories(_, _, _), do: {:error, []}
 
   def insert_fundamentals(%mod{} = data) do
     case mod do
@@ -977,8 +1058,23 @@ defmodule Munchkin.Inventory do
     {:error, "cannot get summary with specification #{inspect(id)}"}
   end
 
-  def get_all_tickers() do
-    Repo.all(AssetTicker)
+  def get_all_tickers(opts \\ []) do
+    repo = Keyword.get(opts, :repo, Munchkin.Repo)
+
+    case Keyword.get(opts, :type) do
+      type when type in [:stock, :mutualfund, :bond, :index] ->
+        type_id = apply(AssetType, type, [])
+
+        from(a in AssetTicker,
+          join: t in Asset,
+          on: t.id == a.asset_id,
+          where: t.type_id == ^type_id
+        )
+
+      _ ->
+        AssetTicker
+    end
+    |> repo.all()
   end
 
   def insert_daily_asset_data(data, date, opts \\ [])
@@ -1504,7 +1600,7 @@ defmodule Munchkin.Inventory do
     |> get_current_portfolio_price(opts)
   end
 
-  defp get_current_portfolio_price([], _), do: {:ok, 0}
+  defp get_current_portfolio_price([], _), do: {:ok, %{}}
 
   defp get_current_portfolio_price(data, opts) do
     repo = Keyword.get(opts, :repo, Munchkin.Repo)
@@ -1513,6 +1609,7 @@ defmodule Munchkin.Inventory do
     query =
       from(t in TradeHistory,
         where: t.asset_id in ^assets,
+        preload: [asset: :tickers],
         order_by: {:desc, t.date},
         limit: ^length(assets)
       )
@@ -1532,6 +1629,8 @@ defmodule Munchkin.Inventory do
   end
 
   defp calculate_one_asset_portfolio(transactions, latest_price) do
+    ticker = latest_price.asset.tickers |> List.first()
+
     Enum.reduce(transactions, %{}, fn trx, acc ->
       curr_qty = Map.get(acc, :quantity, Decimal.new(0))
       curr_avg = Map.get(acc, :average_price, Decimal.new(0))
@@ -1550,7 +1649,9 @@ defmodule Munchkin.Inventory do
       %{
         quantity: new_qty,
         asset_value: new_val,
-        average_price: new_price
+        average_price: new_price,
+        ticker: "#{ticker.ticker}.#{ticker.exchange}",
+        name: latest_price.asset.name
       }
     end)
     |> then(fn %{quantity: qty, asset_value: asset_value} = res ->
@@ -1741,5 +1842,81 @@ defmodule Munchkin.Inventory do
       )
 
     repo.one(query)
+  end
+
+  def historical_tickers_dataframe(opts \\ []) do
+    exchanges = Keyword.get(opts, :exchanges, ["JK"])
+
+    with {:ok, histories} <-
+           trades_histories(
+             output: :map,
+             fields: [:open, :high, :low, :close, :asset_id, :volume, :date],
+             exchanges: exchanges
+           ),
+         stock_df <- prepare_tickers_dataframe(histories),
+         {:ok, raw_market_df} <- create_asset_trade_history_dataframe("COMPOSITE.JK", opts),
+         calculated <-
+           Munchkin.Inventory.Technical.Screener.analyze(stock_df, raw_market_df, opts) do
+      {:ok, calculated}
+    else
+      _ -> {:error, "cannot create a dataframe"}
+    end
+  end
+
+  defp prepare_tickers_dataframe(histories) do
+    Explorer.DataFrame.new(histories)
+    |> Explorer.DataFrame.rename_with(["default_ticker"], &String.replace(&1, "default_", ""))
+  end
+
+  def individual_ticker_dataframe(ticker_or_id, opts \\ []) do
+    with {:ok, raw_ticker_df} <- create_asset_trade_history_dataframe(ticker_or_id, opts),
+         {:ok, raw_market_df} <- create_asset_trade_history_dataframe("COMPOSITE.JK", opts),
+         {ticker_df, market_df} <- standardize_dataframe(raw_ticker_df, raw_market_df),
+         beta <- Munchkin.Inventory.Technical.Dataframe.beta(market_df, ticker_df),
+         market_volatility <- Munchkin.Inventory.Technical.Dataframe.volatility(market_df, opts),
+         stock_volatility <- Munchkin.Inventory.Technical.Dataframe.volatility(ticker_df, opts) do
+      {:ok,
+       %{
+         market: market_df,
+         ticker: ticker_df,
+         beta: beta,
+         market_volatility: market_volatility,
+         stock_volatility: stock_volatility
+       }}
+    else
+      _ -> {:error, "cannot create dataframe"}
+    end
+  end
+
+  defp standardize_dataframe(ticker_df, market_df) do
+    with {tf, _} <- Explorer.DataFrame.shape(ticker_df),
+         {mf, _} <- Explorer.DataFrame.shape(market_df),
+         {min_row, max_row} <- calculate_max_df_row(tf, mf),
+         range <- Range.new(min_row, max_row) do
+      {
+        slicing_df_row(ticker_df, range),
+        slicing_df_row(market_df, range)
+      }
+    end
+  end
+
+  defp slicing_df_row(df, range) do
+    Explorer.DataFrame.sort_with(df, &[desc: &1["date"]], stable: true, nils: :first)
+    |> Explorer.DataFrame.slice(range)
+    |> Explorer.DataFrame.slice(range)
+  end
+
+  defp calculate_max_df_row(r1, r2) when r1 > r2, do: {0, r2}
+  defp calculate_max_df_row(r1, r2), do: {0, r1}
+
+  defp create_asset_trade_history_dataframe(ticker, opts) do
+    get_asset_trade_history(ticker,
+      output: :map,
+      fields: [:close, :date, :high, :low, :volume, :shares],
+      limit: 300
+    )
+    |> Explorer.DataFrame.new()
+    |> Munchkin.Inventory.Technical.Dataframe.return(opts)
+    |> then(fn x -> {:ok, x} end)
   end
 end

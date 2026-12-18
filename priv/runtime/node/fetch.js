@@ -3,7 +3,7 @@
 const { program } = require('commander');
 
 const { baseHTTPHeaders, getBrowser } = require('./options');
-const userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36';
+const userAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
 
 async function run(type, url, options) {
   const browser = await getBrowser(type)
@@ -12,15 +12,15 @@ async function run(type, url, options) {
     'User-Agent': options.user
   }
 
-  const context = await browser.newContext({extraHTTPHeaders});
+  const context = await browser.newContext({ extraHTTPHeaders });
   await context.addInitScript(() => {
     Object.defineProperty(navigator, 'webdriver', { get: () => false });
   })
 
-  const page     = await context.newPage();
+  const page = await context.newPage();
   const response = await page.goto(url, { waitUntil: 'domcontentloaded' });
-  const body     = await response.body()
-  const text     = await response.text()
+  const body = await response.body()
+  const text = await response.text()
   await browser.close();
   console.log(text)
   return text
@@ -38,7 +38,7 @@ async function main() {
         const uri = new URL(url)
         run(options.browser, uri.toString(), options)
       } catch (error) {
-        console.log('Error', {error})
+        console.log('Error', { error })
       }
     })
 

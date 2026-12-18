@@ -1,3 +1,6 @@
+import { KeyVal, NormalizedLabel } from "./interface";
+import { closest } from 'fastest-levenshtein'
+
 export interface CurrencyOptions {
   currency?: string;
   display?: string
@@ -35,14 +38,26 @@ const parseCurrencyOptions = (options: CurrencyOptions): Intl.NumberFormatOption
   }
 }
 
-export const currencyFormatter = (num: number, options: CurrencyOptions = {}) => {
+function shouldParseNumber(num: number | string): [number, boolean] {
+  if (typeof num === 'string') {
+    const strNum = Number.parseInt(num)
+    return [strNum, !Number.isNaN(strNum)]
+  } else if (typeof num === 'number') {
+    return [num, !Number.isNaN(num)]
+  } else {
+    return [0, false]
+  }
+}
+
+export const currencyFormatter = (maybeNum: number | string, options: CurrencyOptions = {}) => {
   const currency = options.currency || 'IDR'
   const lang = options.lang || 'en-US'
   const forceCompact = !!options.forceCompact
 
-  if (!num || Number.isNaN(num)) return `${currency} 0`
-
   const opts = parseCurrencyOptions(options)
+  const [num, isNum] = shouldParseNumber(maybeNum)
+  if (!isNum) return `${currency} 0`
+
 
   if (!Number.isFinite(num)) return 'N/A'
   if (num > 10_000_000_000 && forceCompact) {
@@ -54,13 +69,13 @@ export const currencyFormatter = (num: number, options: CurrencyOptions = {}) =>
   return f.format(num).toUpperCase()
 }
 
-export const percentageFormatter = (num: number, options: PercentageOptions) => {
+export const percentageFormatter = (shouldNum: number | string, options: PercentageOptions) => {
   const lang = options.lang || 'en-US'
   const maximumFractionDigits = options.maximumFractionDigits || 2
   const minimumFractionDigits = options.minimumFractionDigits
+  const [num, isNum] = shouldParseNumber(shouldNum)
 
-  if (Number.isNaN(num)) return '-'
-  if (!Number.isFinite(num)) return 'N/A'
+  if (!isNum) return '-'
 
   return new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits, minimumFractionDigits }).format(num)
 }
@@ -127,9 +142,9 @@ export const getData = (data: any, key: string, type: string, expected: string):
 }
 
 export function safeDiv(a: number, b: number): number {
-  if (b === 0) return 0
-
-  return a / b
+  if (b === 0) return 0.0
+  if (a && b) return a / b
+  return 0.0
 }
 
 export function sum(arr: number[]): number {
@@ -160,4 +175,37 @@ export function net_present_value(arr: number[], discount: number): number {
     const period = index + 1
     return acc + (curr / Math.pow(1 + discount, period))
   }, 0)
+}
+
+export function getTranslation(translations: NormalizedLabel[] | KeyVal[], key: string): string {
+  const data = translations.find(t => t.id === key)
+  if (data && data.name) return data.name
+
+  const d = data as KeyVal
+  if (d && d.label) return d.label
+
+  const k = (translations as KeyVal[]).find(t => t.key === key)
+  if (k) {
+    if (k.name) return k.name
+    return k.label as string
+  }
+
+  return '-'
+}
+
+export function useActiveSidebar(): void {
+  const drawer = document.getElementById('drawer')
+  if (!drawer) return
+
+  const links = Array.from(drawer.querySelectorAll('a'), el => el)
+  const linkHrefs = links.map(l => l.pathname)
+  const curr = document.location.pathname
+
+  const match = closest(curr, linkHrefs)
+
+  const link = links.find(l => l.pathname === match)
+  if (link) {
+    link.classList.add('bg-primary')
+    link.setAttribute('aria-current', 'page')
+  }
 }

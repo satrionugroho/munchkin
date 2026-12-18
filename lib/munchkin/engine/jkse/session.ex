@@ -16,8 +16,8 @@ defmodule Munchkin.Engine.Jkse.Session do
 
     options = [
       execfile,
-      "--user=#{Config.user_agent()}",
-      "--browser=#{Config.driver()}",
+      "--user='#{Config.user_agent()}'",
+      "--browser='#{Config.driver()}'",
       path
     ]
 
@@ -33,7 +33,7 @@ defmodule Munchkin.Engine.Jkse.Session do
       execfile,
       path,
       "--user=#{Config.user_agent()}",
-      "--browser=#{Config.driver_chrome()}",
+      "--browser=\"#{Config.driver_chrome()}\"",
       "--ticker=#{ticker}",
       "--timeout=#{timeout}"
     ]
@@ -41,12 +41,24 @@ defmodule Munchkin.Engine.Jkse.Session do
     GenServer.call(__MODULE__, {:download, command, options}, timeout)
   end
 
+  def handle_call({:text, cmd, options}, _from, context) do
+    with {result, 0} <- System.cmd(cmd, options) do
+      {:reply, result, context}
+    else
+      err ->
+        IO.inspect(err)
+        {:reply, {:error, "cannot get resource"}, context}
+    end
+  end
+
   def handle_call({type, cmd, options}, _from, context) when type in [:fetch, :download] do
     with {result, 0} <- System.cmd(cmd, options),
          {:ok, _data} = data <- Config.json_module().decode(result) do
       {:reply, data, context}
     else
-      _ -> {:reply, {:error, "cannot get resource"}, context}
+      err ->
+        IO.inspect(err)
+        {:reply, {:error, "cannot get resource"}, context}
     end
   end
 end

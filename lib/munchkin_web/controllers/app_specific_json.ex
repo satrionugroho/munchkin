@@ -3,7 +3,7 @@ defmodule MunchkinWeb.AppSpecificJSON do
     %{
       "workspace" => %{
         "root" => Application.app_dir(:munchkin),
-        "uuid" => Ecto.UUID.generate()
+        "uuid" => "test"
       }
     }
   end

@@ -3,32 +3,33 @@ defmodule Munchkin.Accounts.User do
   import Ecto.Changeset
 
   schema "users" do
-    field :firstname, :string
-    field :lastname, :string
-    field :email, :string
-    field :email_source, :string
-    field :profile_url, :string
-    field :password, :string, virtual: true
-    field :password_hash, :string
-    field :verified_at, :utc_datetime
-    field :sign_in_attempt, :integer, default: 0
-    field :subscription_expired_at, :utc_datetime
+    field(:firstname, :string)
+    field(:lastname, :string)
+    field(:email, :string)
+    field(:email_source, :string)
+    field(:profile_url, :string)
+    field(:password, :string, virtual: true)
+    field(:password_hash, :string)
+    field(:verified_at, :utc_datetime)
+    field(:sign_in_attempt, :integer, default: 0)
+    field(:subscription_expired_at, :utc_datetime)
+    field(:current_subscription, :any, virtual: true)
 
-    has_one :email_verification_token, Munchkin.Accounts.UserToken, where: [type: 1]
-    has_many :access_tokens, Munchkin.Accounts.UserToken, where: [type: 2]
-    has_many :refresh_tokens, Munchkin.Accounts.UserToken, where: [type: 3]
-    has_many :forgot_password_tokens, Munchkin.Accounts.UserToken, where: [type: 4]
-    has_many :two_factor_tokens, Munchkin.Accounts.UserToken, where: [type: 5]
-    has_many :subcriptions_tokens, Munchkin.Accounts.UserToken, where: [type: 6]
+    has_one(:email_verification_token, Munchkin.Accounts.UserToken, where: [type: 1])
+    has_many(:access_tokens, Munchkin.Accounts.UserToken, where: [type: 2])
+    has_many(:refresh_tokens, Munchkin.Accounts.UserToken, where: [type: 3])
+    has_many(:forgot_password_tokens, Munchkin.Accounts.UserToken, where: [type: 4])
+    has_many(:two_factor_tokens, Munchkin.Accounts.UserToken, where: [type: 5])
+    has_many(:subcriptions_tokens, Munchkin.Accounts.UserToken, where: [type: 6])
 
-    has_many :subscriptions, Munchkin.Subscription.Plan
-    has_many :integrations, Munchkin.Accounts.Integration
+    has_many(:subscriptions, Munchkin.Subscription.Plan)
+    has_many(:integrations, Munchkin.Accounts.Integration)
 
-    has_many :realization, Munchkin.Accounts.Realization
+    has_many(:realization, Munchkin.Accounts.Realization)
 
-    has_one :tier, through: [:subscriptions, :product]
+    has_one(:tier, through: [:subscriptions, :product])
 
-    embeds_one :personalization, Munchkin.Accounts.UserPersonalization, on_replace: :update
+    embeds_one(:personalization, Munchkin.Accounts.UserPersonalization, on_replace: :update)
 
     timestamps(type: :utc_datetime)
   end

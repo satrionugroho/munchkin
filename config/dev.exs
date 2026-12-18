@@ -53,7 +53,7 @@ config :munchkin, MunchkinWeb.Endpoint,
   live_reload: [
     web_console_logger: true,
     patterns: [
-      ~r"priv/static/(?!uploads/).*(js|css|png|jpeg|jpg|gif|svg)$",
+      ~r"priv/static/(?!uploads/).*(js|css|png|jpeg|jpg|gif|svg|webmanifest)$",
       ~r"priv/gettext/.*(po)$",
       ~r"lib/munchkin_web/(?:controllers|live|components|router)/?.*\.(ex|heex)$"
     ]

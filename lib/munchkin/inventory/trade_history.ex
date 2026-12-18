@@ -7,26 +7,28 @@ defmodule Munchkin.Inventory.TradeHistory do
 
   @primary_key false
   schema "trade_histories" do
-    field :open, :decimal
-    field :high, :decimal
-    field :low, :decimal
-    field :close, :decimal
-    field :volume, :decimal
-    field :shares, :decimal
-    field :ask, :decimal
-    field :ask_volume, :decimal
-    field :bid, :decimal
-    field :bid_volume, :decimal
-    field :frequency, :integer
+    field(:open, :decimal)
+    field(:high, :decimal)
+    field(:low, :decimal)
+    field(:close, :decimal)
+    field(:volume, :decimal)
+    field(:shares, :decimal)
+    field(:ask, :decimal)
+    field(:ask_volume, :decimal)
+    field(:bid, :decimal)
+    field(:bid_volume, :decimal)
+    field(:frequency, :integer)
+    field(:default_ticker, :string, virtual: true)
 
-    field :date, :date, primary_key: true
+    field(:date, :date, primary_key: true)
 
-    belongs_to :asset, Munchkin.Inventory.Asset, primary_key: true
+    belongs_to(:asset, Munchkin.Inventory.Asset, primary_key: true)
 
-    belongs_to :source, Munchkin.Inventory.AssetSource,
+    belongs_to(:source, Munchkin.Inventory.AssetSource,
       primary_key: true,
       foreign_key: :ref_id,
       type: Ecto.UUID
+    )
   end
 
   def changeset(trade, attrs \\ %{}) do

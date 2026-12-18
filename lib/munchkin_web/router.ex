@@ -24,10 +24,20 @@ defmodule MunchkinWeb.Router do
     plug(:accepts, ["html"])
     plug(:fetch_session)
     plug(:fetch_live_flash)
-    plug(:put_root_layout, html: {MunchkinWeb.Layouts, :user})
+    plug(:put_root_layout, html: {MunchkinWeb.Layouts, :react})
     plug(:protect_from_forgery)
     plug(:put_secure_browser_headers)
     plug(MunchkinWeb.FetchCurrentUser, type: :cookies, user: :normal)
+  end
+
+  pipeline :authenticated_bench_user do
+    plug(:accepts, ["html"])
+    plug(:fetch_session)
+    plug(:fetch_live_flash)
+    plug(:put_root_layout, html: {MunchkinWeb.Layouts, :root})
+    plug(:protect_from_forgery)
+    plug(:put_secure_browser_headers)
+    plug(MunchkinWeb.FetchCurrentUser, type: :bench, user: :normal)
   end
 
   pipeline :api do
@@ -39,7 +49,24 @@ defmodule MunchkinWeb.Router do
     plug(MunchkinWeb.FetchCurrentUser)
   end
 
-  scope "/", MunchkinWeb do
+  if Application.compile_env(:munchkin, :dev_routes) do
+    import Phoenix.LiveDashboard.Router
+
+    scope "/dev" do
+      pipe_through(:browser)
+
+      live_dashboard("/dashboard", metrics: MunchkinWeb.Telemetry)
+      forward("/mailbox", Plug.Swoosh.MailboxPreview)
+    end
+
+    scope "/.well-known" do
+      pipe_through(:browser)
+
+      get("/appspecific/:test", MunchkinWeb.AppSpecificController, :show)
+    end
+  end
+
+  scope "/admin", MunchkinWeb.AdminUser do
     pipe_through(:browser)
 
     resources("/signin", SessionController, only: [:index, :create])
@@ -47,38 +74,35 @@ defmodule MunchkinWeb.Router do
     get("/accounts/verification", EmailVerificationController, :index)
   end
 
-  scope "/app", MunchkinWeb.EndUser do
+  scope "/admin", MunchkinWeb.AdminUser do
+    pipe_through(:admin_browser)
+
+    post("/logout", RootController, :logout)
+    match(:*, "*_", RootController, :home)
+
+    resources("/admins", AdminController, only: [:index, :new, :create])
+  end
+
+  scope "/", MunchkinWeb.EndUser do
     pipe_through(:browser)
 
     resources("/signin", SessionController, only: [:index, :create, :delete])
     resources("/registrations", RegistrationController, [:index, :create])
+
+    get("/user_verifications", EmailVerificationController, :index)
+  end
+
+  scope "/", MunchkinWeb.EndUser do
+    pipe_through(:authenticated_bench_user)
+
+    get("/bench", HomeController, :bench)
+    post("/logout", HomeController, :logout)
   end
 
   scope "/", MunchkinWeb.EndUser do
     pipe_through(:authenticated_user)
 
-    get("/", HomeController, :index)
-
-    resources("/analyze", AnalyzeController, only: [:index, :show])
-    resources("/portfolio", PortfolioController, only: [:index])
-
-    get("/transactions/find-ticker", TransactionController, :find)
-    get("/transactions/search-ticker", TransactionController, :search)
-    resources("/transactions", TransactionController, only: [:show, :index])
-
-    # live "/analyze/:ticker", AnalyzeLive
-  end
-
-  scope "/admin", MunchkinWeb do
-    pipe_through(:admin_browser)
-
-    get("/", PageController, :home)
-
-    resources "/users", UserController do
-      resources("/payments", PaymentController, only: [:show])
-    end
-
-    resources("/admins", AdminController, only: [:index, :new, :create])
+    match(:*, "*_", HomeController, :index)
   end
 
   # Other scopes may use custom stacks.
@@ -94,52 +118,6 @@ defmodule MunchkinWeb.Router do
       post("/forgot_password", SessionController, :forgot_password)
 
       get("/products", ProductController, :index)
-    end
-  end
-
-  scope "/api", MunchkinWeb.API do
-    pipe_through(:restricted_api)
-
-    scope "/v1", V1 do
-      resources("/accounts", UserController, only: [:index, :create])
-      get("/accounts/two_factors", UserController, :two_factors)
-
-      post("/analyze/:ticker/marked", AnalyzeController, :marked)
-      post("/analyze/summary", AnalyzeController, :summary)
-
-      get("/analyze/result/:id", AnalyzeController, :get_analizer_result)
-      get("/analyze/summary/:id", AnalyzeController, :get_summary_result)
-
-      get("/analyze/:ticker/:analyzer", AnalyzeController, :index)
-      get("/company/:ticker", CompanyController, :show)
-      get("/data/eod/", CompanyController, :ok_route)
-      get("/data/eod/:ticker", CompanyController, :eod)
-      get("/data/index/:ticker", CompanyController, :index)
-      get("/data/last-trades/:ticker", CompanyController, :last_trade)
-      get("/data/fundamentals/:ticker", CompanyController, :last_fundamental_year)
-    end
-  end
-
-  # Enable LiveDashboard and Swoosh mailbox preview in development
-  if Application.compile_env(:munchkin, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
-    import Phoenix.LiveDashboard.Router
-
-    scope "/" do
-      pipe_through(:browser)
-
-      get("/.well-known/appspecific/:test", MunchkinWeb.AppSpecificController, :show)
-    end
-
-    scope "/dev" do
-      pipe_through(:browser)
-
-      live_dashboard("/dashboard", metrics: MunchkinWeb.Telemetry)
-      forward("/mailbox", Plug.Swoosh.MailboxPreview)
     end
   end
 end

@@ -25,10 +25,7 @@ import { LiveSocket } from "phoenix_live_view"
 import { hooks as colocatedHooks } from "phoenix-colocated/munchkin"
 import topbar from "topbar"
 
-import { PlotlyChart } from "../../deps/plotly_ex/priv/static/plotly_hook.js"
-
-import { TogglerHook, CounterFormatter, TradingViewHook, ChoicesHook, ModalOpenerHook } from "./hooks"
-import { ReactHook } from "./react/hook"
+import { ReactAdminAppHook, ReactEndUserAppHook } from "./app/hooks.js"
 
 declare global {
   interface Window {
@@ -44,13 +41,8 @@ const liveSocket = new LiveSocket("/live", Socket, {
   params: { _csrf_token: csrfToken },
   hooks: {
     ...colocatedHooks,
-    CounterFormatter,
-    PlotlyChart,
-    TradingViewHook,
-    ChoicesHook,
-    ModalOpenerHook,
-    TogglerHook,
-    ReactHook
+    ReactEndUserAppHook,
+    ReactAdminAppHook
   },
 })
 

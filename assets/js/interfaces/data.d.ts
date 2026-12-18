@@ -2,6 +2,7 @@ import { TickerSymbols } from "react-ts-tradingview-widgets";
 import { Calculator, DiscountedCashflowModel } from "../calculators";
 import { FundamentalData } from "../models";
 import { KeyVal, NormalizedLabel } from "./general";
+import { Channel, Socket } from "phoenix";
 
 export interface TranslationDetailedData {
   id: string;
@@ -305,7 +306,9 @@ export interface BenjaminGrahamModelScore {
   eps: number;
 }
 
-export interface TransactionData { }
+export interface TransactionData {
+  id: string | number;
+}
 
 export interface DetailedTransactionData {
   executed: number;
@@ -347,7 +350,7 @@ export interface PortfolioStatsModelSchema {
 }
 
 export interface PortfolioItemModelSchema {
-  asset_id: number;
+  id: number;
   asset_name: string;
   average_price: number;
   current_value: number;
@@ -708,3 +711,37 @@ export interface MagicFormulaModelInput {
 }
 
 export interface MagicFormulaModelScore extends MagicFormulaModelInput { }
+
+export interface WebSocketConnectionData {
+  languages: Channel;
+  asset: Channel;
+  search: Channel;
+  user: Channel;
+}
+
+export interface AdminWebSocketConnectionData {
+  languages: Channel;
+  admin: Channel;
+}
+
+export interface NotificationData {
+  title: string;
+  body: string;
+  type?: string;
+}
+
+export interface PortfolioPageData {
+  portfolio: PortfolioItemModelSchema[];
+  stats: PortfolioStatsModelSchema;
+  symbols: TickerSymbols;
+}
+
+export interface UserProductData {
+  currency: string;
+  description: string;
+  features: string[];
+  is_free: string;
+  name: string;
+  subtitle: string;
+  tier: number;
+}

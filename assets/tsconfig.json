@@ -22,7 +22,10 @@
 {
   "compilerOptions": {
     "baseUrl": ".",
+    "moduleResolution": "bundler",
     "paths": {
+      "phoenix": ["../deps/phoenix/assets/js/phoenix"],
+      "phoenix-colocated/*": ["../_build/dev/phoenix-colocated/*"],
       "*": ["../deps/*"],
     },
     "allowJs": true,

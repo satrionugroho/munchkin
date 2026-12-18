@@ -3,14 +3,17 @@ defmodule MunchkinWeb.FetchCurrentUser do
 
   alias Munchkin.Accounts
 
-  @user_session_key "_current_admin"
-  @end_user_session_key "_current_user"
+  @admin_user_session_key Application.compile_env(:munchkin, [Munchkin, :admin_session_key])
+  @end_user_session_key Application.compile_env(:munchkin, [Munchkin, :user_session_key])
+
+  @end_user_token_key Application.compile_env!(:munchkin, [Munchkin, :user_token_key])
+  @admin_user_token_key Application.compile_env!(:munchkin, [Munchkin, :admin_token_key])
 
   def init(opts \\ []), do: opts
 
   def put_admin(conn, %Accounts.Admin{email: email} = _admin) when not is_nil(email) do
     hash = Base.url_encode64(email)
-    Plug.Conn.put_session(conn, @user_session_key, hash)
+    Plug.Conn.put_session(conn, @admin_user_session_key, hash)
   end
 
   def put_admin(conn, _), do: conn
@@ -22,7 +25,7 @@ defmodule MunchkinWeb.FetchCurrentUser do
   end
 
   def get_admin(conn) do
-    case Plug.Conn.get_session(conn, @user_session_key) do
+    case Plug.Conn.get_session(conn, @admin_user_session_key) do
       nil -> {:error, gettext("admin not logged in")}
       hash -> {:ok, hash}
     end
@@ -38,27 +41,84 @@ defmodule MunchkinWeb.FetchCurrentUser do
   def call(conn, params) do
     case Keyword.get(params, :type) do
       :cookies -> html_auth(conn, params)
+      :bench -> bench_auth(conn, params)
       _ -> api_auth(conn)
     end
   end
 
   defp html_auth(conn, params) do
     type = Keyword.get(params, :user, :normal)
-    validate_signed_in_user(conn, type)
+
+    get_actual_signed_in_user_type(conn)
+    |> validate_signed_in_user(conn, type)
   end
 
-  defp validate_signed_in_user(conn, :admin) do
+  def get_actual_signed_in_user_type(conn) do
+    Plug.Conn.get_session(conn)
+    |> mapped_signed_in_user(conn)
+  end
+
+  def mapped_signed_in_user(%{"_current_admin" => _token}, conn) do
+    :admin
+  end
+
+  def mapped_signed_in_user(%{"_current_user" => _token}, conn) do
+    :normal
+  end
+
+  def mapped_signed_in_user(_, conn) do
+    :guest
+  end
+
+  defp validate_signed_in_user(:admin, conn, :admin) do
     case get_admin(conn) do
       {:ok, hash} -> validate_hash(conn, hash, :admin)
       _ -> redirected(conn, :admin)
     end
   end
 
-  defp validate_signed_in_user(conn, t) do
+  defp validate_signed_in_user(:admin, conn, :normal) do
+    path = "/admin"
+
+    conn
+    |> Phoenix.Controller.put_flash(:error, gettext("Admin cannot enter user area!"))
+    |> Phoenix.Controller.redirect(to: path)
+    |> Plug.Conn.halt()
+  end
+
+  defp validate_signed_in_user(_, conn, :admin) do
+    path = "/signin"
+
+    conn
+    |> Phoenix.Controller.put_flash(:error, gettext("Restricted area. No one enter!"))
+    |> Phoenix.Controller.redirect(to: path)
+    |> Plug.Conn.halt()
+  end
+
+  defp validate_signed_in_user(should, conn, t) do
     case get_user(conn) do
-      {:ok, hash} -> validate_hash(conn, hash, t)
-      _ -> redirected(conn, t)
+      {:ok, hash} ->
+        validate_hash(conn, hash, t)
+        |> must_verified_user()
+
+      _ ->
+        redirected(conn, t)
     end
+  end
+
+  defp must_verified_user(%{assigns: assigns} = conn) do
+    case assigns.current_user do
+      %{verified_at: nil} ->
+        Phoenix.Controller.redirect(conn, to: "/bench")
+        |> Plug.Conn.halt()
+
+      _ ->
+        conn
+    end
+  end
+
+  defp bench_auth(conn, params) do
+    conn
   end
 
   defp api_auth(conn) do
@@ -127,8 +187,15 @@ defmodule MunchkinWeb.FetchCurrentUser do
   defp get_user_data(conn, email) do
     get_actual_user(email)
     |> then(fn
-      {:ok, user} -> Plug.Conn.assign(conn, :current_user, user)
-      _ -> redirected(conn, :normal)
+      {:ok, user} ->
+        Plug.Conn.assign(conn, :current_user, user)
+        |> Plug.Conn.assign(
+          :current_token,
+          Phoenix.Token.sign(conn, @end_user_token_key, user.id)
+        )
+
+      _ ->
+        redirected(conn, :normal)
     end)
   end
 
@@ -147,8 +214,15 @@ defmodule MunchkinWeb.FetchCurrentUser do
       err -> err
     end
     |> then(fn
-      {:ok, admin} -> Plug.Conn.assign(conn, :current_admin, admin)
-      _ -> redirected(conn, :admin)
+      {:ok, admin} ->
+        Plug.Conn.assign(conn, :current_admin, admin)
+        |> Plug.Conn.assign(
+          :current_token,
+          Phoenix.Token.sign(conn, @admin_user_token_key, admin.id)
+        )
+
+      err ->
+        redirected(conn, :admin)
     end)
   end
 
@@ -175,11 +249,7 @@ defmodule MunchkinWeb.FetchCurrentUser do
   end
 
   defp redirected(conn, type) do
-    path =
-      case type do
-        :admin -> "/signin"
-        _ -> "/app/signin"
-      end
+    path = "/signin"
 
     conn
     |> Phoenix.Controller.put_flash(:error, gettext("Restricted Area!. Need authenticate."))

@@ -1,6 +1,9 @@
+import { Sort } from "@table-library/react-table-library/types/sort";
 import { FundamentalData } from "../models";
-import { AssetData, CalculationData, CalculationSchema, DiscountedCashflowModelScore, LanguageTranslationSchema, PriceModelSchema, TransactionStateData, ValuationData } from "./data";
+import { AssetData, CalculationData, CalculationSchema, LanguageTranslationSchema, PriceModelSchema, TransactionData, UserProductData, ValuationData } from "./data";
 import { KeyVal, NormalizedLabel } from "./general";
+import { Data, TableNode } from "@table-library/react-table-library/types/table";
+import { Pagination } from "@table-library/react-table-library/types/pagination";
 
 export interface AssetProps {
   id: number;
@@ -17,7 +20,7 @@ export interface AssetProps {
 
 export interface ListItemProps {
   key: string;
-  value: string;
+  value: string | React.ReactNode;
   icon?: string;
 }
 
@@ -107,9 +110,8 @@ export interface SelectProps {
 export interface ValuationProps {
   translation: LanguageTranslationSchema;
   calculation: CalculationData;
-  dispatch: Function;
+  dispatch?: Function;
   fundamental?: FundamentalData[];
-  price: PriceModelSchema;
   id: string;
 }
 
@@ -197,17 +199,17 @@ export interface TransactionProps {
 
 export interface TransactionListProps {
   type: string;
-  data: TransactionStateData;
+  data: TransactionData[];
   loading: boolean;
   languages: LanguageTranslationSchema;
   setLoading: Function;
-  channel: any;
 }
 
 export type ButtonColor = "neutral" | "primary" | "secondary" | "info" | "accent" | "success" | "error" | "warning" | "normal";
 export type ButtonType = "button" | "reset" | "submit";
 export type ButtonKind = "soft" | "outline" | "dash" | "active" | "ghost" | "normal";
 export type DefaultSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type DefaultNotification = "error" | "info" | "success" | "warning";
 
 export interface ButtonProps {
   title: string | React.ReactNode;
@@ -215,6 +217,7 @@ export interface ButtonProps {
   type?: ButtonType;
   kind?: ButtonKind;
   size?: DefaultSize;
+  className?: string;
   onClick?: Function;
 }
 
@@ -259,11 +262,12 @@ export interface TableColumn {
 }
 
 export interface StatItemProps {
-  // title?: string;
-  // subtitle: string;
-  // value: string | number;
-  // description?: string;
+  title?: string;
+  subtitle: string;
+  value: string | number;
+  description?: string;
   background?: string;
+  href?: string;
 }
 
 export interface StatProps {
@@ -313,4 +317,60 @@ export interface QualityComponentProps {
 export interface QualityItemProps<T> {
   calculation: CalculationSchema<T>;
   translation: LanguageTranslationSchema;
+}
+
+export interface SidebarItemProps {
+  key: string;
+  ref: string;
+  title: string;
+  icon?: string;
+  prefix?: string;
+  method?: string;
+}
+
+export interface SidebarProps {
+  caption: string | React.ReactNode;
+  paths: SidebarItemProps[];
+  bottomPaths?: SidebarItemProps[];
+}
+
+export interface PaginationInfoProps {
+  totalData: number;
+  current: number;
+  totalPage: number;
+}
+
+export interface TableProps<T extends TableNode> {
+  data: Data<T>;
+  sort?: Sort<T>;
+  pagination?: Pagination<T>;
+  columns: TableColumn[];
+  pageInfo?: PaginationInfoProps;
+}
+
+export interface PaginationLayoutProps<T extends TableNode> {
+  skip: boolean;
+  info: PaginationInfoProps;
+  pagination?: Pagination<T>;
+}
+
+export interface CardProps {
+  title: string;
+  children: React.ReactNode;
+  image?: string;
+  description?: string;
+  actions?: React.ReactNode;
+  size?: DefaultSize;
+  actionPosition?: "top" | "bottom"
+}
+
+export interface NotificationProps {
+  body: string | React.ReactNode;
+  title?: string;
+  type?: DefaultNotification;
+  onClose?: Function;
+}
+
+export interface UserTierProps {
+  product?: UserProductData;
 }

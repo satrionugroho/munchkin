@@ -1,54 +1,64 @@
 defmodule Munchkin.Inventory.Technical.Momentum do
-  def roc(df, n) do
-    prev_close = Munchkin.Inventory.Technical.Dataframe.shift(df, "close", n)
+  alias Munchkin.Inventory.Technical.Dataframe, as: D
+  alias Explorer.DataFrame, as: DF
+  alias Explorer.Series
 
-    Explorer.Series.divide(df["close"], prev_close)
-    |> Explorer.Series.subtract(1)
-    |> Explorer.Series.multiply(100)
+  def roc(df, n) do
+    prev_close = D.shift(df, "close", n)
+
+    Series.divide(df["close"], prev_close)
+    |> Series.subtract(1)
+    |> Series.multiply(100)
+    |> then(&DF.put(df, "ROC", &1))
   end
 
   def rsi(df, n \\ 14) do
-    last_day_close =
-      Munchkin.Inventory.Technical.Dataframe.shift(df, "close", 1)
-      |> then(&Explorer.Series.subtract(df["close"], &1))
+    delta =
+      D.shift(df, "close", 1)
+      |> then(&Series.subtract(df["close"], &1))
 
-    up =
-      Explorer.Series.transform(last_day_close, fn
-        num when num < 0 -> 0
-        num -> num
-      end)
+    up = Series.clip(delta, 0, Float.max_finite())
+    down = Series.clip(delta, Float.min_finite(), 0) |> Series.abs()
 
-    down =
-      Explorer.Series.transform(last_day_close, fn
-        num when num > 0 -> 0
-        num -> num
-      end)
-      |> Explorer.Series.abs()
+    ma_up = Series.window_mean(up, n)
+    ma_down = Series.window_mean(down, n)
 
-    ma_up = Explorer.Series.window_mean(up, n)
-    ma_down = Explorer.Series.window_mean(down, n)
-
-    Explorer.Series.divide(ma_up, ma_down)
-    |> Explorer.Series.add(1)
-    |> then(&Explorer.Series.divide(100, &1))
-    |> then(&Explorer.Series.subtract(100, &1))
+    Series.divide(ma_up, ma_down)
+    |> Series.add(1)
+    |> then(&Series.divide(100, &1))
+    |> then(&Series.subtract(100, &1))
+    |> then(&DF.put(df, "RSI_#{n}", &1))
   end
 
   def sma(df, n) do
-    if !has_key?(df, "close") do
+    if !D.has_key?(df, "close") do
       raise ArgumentError, message: "Dataframe not have specified column"
     end
 
-    Explorer.Series.window_mean(df["close"], n)
+    Series.window_mean(df["close"], n)
+    |> then(&DF.put(df, "SMA_#{n}", &1))
+  end
+
+  def ema(df, [_short | _rest] = periods) do
+    Enum.reduce(periods, df, fn x, acc ->
+      ema(acc, x)
+    end)
   end
 
   def ema(df, n) do
-    if !has_key?(df, "close") do
+    if !D.has_key?(df, "close") do
       raise ArgumentError, message: "Dataframe not have specified column"
     end
 
     alpha = 2 / (n + 1)
-    Explorer.Series.ewm_mean(df["close"], alpha: alpha, adjust: false)
+
+    Series.ewm_mean(df["close"],
+      min_periods: 0,
+      alpha: alpha,
+      adjust: false,
+      ignore_nils: false
+    )
+    |> then(&DF.put(df, "EMA_#{n}", &1))
   end
 
   def macd(df, opts \\ []) do
@@ -56,52 +66,79 @@ defmodule Munchkin.Inventory.Technical.Momentum do
     long = Keyword.get(opts, :long, 26)
     signal = Keyword.get(opts, :signal, 9)
 
-    short_ema = ema(df, short)
-    long_ema = ema(df, long)
-    macd = Explorer.Series.subtract(short_ema, long_ema)
+    new_df =
+      Enum.reduce([short, long], df, fn {d, acc} ->
+        ema(acc, d)
+      end)
+      |> trending_distance(keys: ["EMA_#{short}", "EMA_#{long}"], signal: signal)
 
-    sign = Explorer.Series.ewm_mean(macd, alpha: 2 / (signal + 1), adjust: false)
-    histo = Explorer.Series.subtract(macd, sign)
+    sign =
+      Series.ewm_mean(new_df["TrendingDistance"], alpha: 2 / (signal + 1), adjust: false)
 
-    Explorer.DataFrame.new(%{
+    histo = Series.subtract(new_df["TrendingDistance"], sign)
+
+    DF.new(%{
       date: df["date"],
-      macd: macd,
+      macd: new_df["TrendingDistance"],
       signal: sign,
       histogram: histo
     })
   end
 
-  def momentum(df, loopback \\ 5) do
-    mo =
-      Munchkin.Inventory.Technical.Dataframe.shift(df, "close", loopback)
-      |> then(&Explorer.Series.subtract(df["close"], &1))
+  def rvold(df, opts \\ []) do
+    period = Keyword.get(opts, :period, 14)
+    rvold_period = Keyword.get(opts, :rvold_period, period)
 
-    Explorer.DataFrame.put(df, "Momentum", mo)
-    |> Explorer.DataFrame.put("ROC", roc(df, loopback))
-    |> Explorer.DataFrame.put("RSI", rsi(df, loopback))
-    |> Explorer.DataFrame.put(
-      "Log Return",
-      Munchkin.Inventory.Technical.Dataframe.log_return(df, output: :series, nil: :stay)
-    )
-    |> Explorer.DataFrame.put(
-      "Simple Return",
-      Munchkin.Inventory.Technical.Dataframe.simple_return(df, output: :series, nil: :stay)
-    )
-    |> Explorer.DataFrame.put("SMA 20", sma(df, 20))
-    |> Explorer.DataFrame.put("SMA 50", sma(df, 50))
-    |> Explorer.DataFrame.put("EMA 20", ema(df, 20))
-    |> Explorer.DataFrame.put("EMA 50", ema(df, 50))
-    |> Explorer.DataFrame.join(macd(df), how: :inner, on: "date")
+    case Keyword.get(opts, :type, :mean) do
+      :std -> Series.window_standard_deviation(df["volume"], rvold_period)
+      _ -> Series.window_mean(df["volume"], period)
+    end
+    |> then(&Series.divide(df["volume"], &1))
+    |> then(&DF.put(df, "RVOLD_#{rvold_period}", &1))
   end
 
-  defp has_key?(df, [_h | _t] = columns) do
-    key = Explorer.DataFrame.names(df)
+  def trending_distance(df, opts \\ []) do
+    required_keys = ["Long_MA", "Short_MA"]
+    needed_keys = Keyword.get(opts, :keys, required_keys)
+    keys = DF.names()
 
-    Enum.reduce(columns, true, fn k, acc ->
-      Enum.member?(key, k)
-      |> Kernel.and(acc)
+    Enum.reduce(needed_keys, true, fn {key, acc} ->
+      Enum.member?(keys, key)
+      |> Kernel.&&(acc)
+    end)
+    |> case do
+      true ->
+        do_calculate_trending_distance(df, keys, opts)
+
+      _ ->
+        :logger.error("cannot calculate the trending distance")
+        df
+    end
+  end
+
+  defp do_calculate_trending_distance(df, [first, last], opts) do
+    Series.subtract(df[first], df[last])
+    |> then(&DF.put(df, "TrendingDistance", &1))
+  end
+
+  def slope(df, column) do
+    case D.has_key?(df, column) do
+      true ->
+        D.shift(df, column)
+        |> then(&Series.subtract(df[column], &1))
+        |> then(&DF.put(df, "Slope_#{column}", &1))
+
+      _ ->
+        :logger.error("cannot calculate slope for #{inspect(column)}")
+        df
+    end
+  end
+
+  def slopes(df, [_ | _] = columns) do
+    Enum.reduce(columns, df, fn c, acc ->
+      slope(acc, c)
     end)
   end
 
-  defp has_key?(df, column), do: has_key?(df, [column])
+  def slopes(df, col), do: slopes(df, [col])
 end

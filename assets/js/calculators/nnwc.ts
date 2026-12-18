@@ -30,6 +30,7 @@ export default class NetWorkingCapital extends Calculator {
 
     return {
       raw: this.raw_data,
+      input,
       score,
       evaluation,
       types: {

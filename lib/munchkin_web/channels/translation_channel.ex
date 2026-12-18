@@ -1,6 +1,8 @@
 defmodule MunchkinWeb.TranslationChannel do
   use MunchkinWeb, :channel
 
+  @app_name Application.compile_env!(:munchkin, [Munchkin, :name])
+
   def join("language:" <> _, _, socket) do
     send(self(), :after_join)
     {:ok, socket}
@@ -28,7 +30,8 @@ defmodule MunchkinWeb.TranslationChannel do
         analyze_tab_items(),
         asset_translation_items(),
         analyze_overview_items(),
-        valuation_components_items()
+        valuation_components_items(),
+        admin_user_list()
       ]
       |> :lists.flatten()
       |> Enum.uniq_by(& &1.key)
@@ -256,6 +259,37 @@ defmodule MunchkinWeb.TranslationChannel do
       %{key: :interest_liabilities, name: gettext("Interest Bearing Liabilities")},
       %{key: :non_interest_liabilities, name: gettext("Non-interest Bearinig Liabilities")},
       %{key: :calculate, name: gettext("Calculate")},
+      %{key: :cash_and_marketable, name: gettext("Cash and Marketable")},
+      %{key: :receivable, name: gettext("Receivables")},
+      %{key: :idx_chart_data, name: gettext("IDX Chart Data")},
+      %{key: :idx_performance, name: gettext("IDX Performance")},
+      %{key: :analyze_detail_pages_title, name: gettext("Analyze Detail for")},
+      %{key: :analyze_pages_title, name: gettext("Analyze | %{name}", name: @app_name)},
+      %{key: :overview_pages_title, name: gettext("Overview | %{name}", name: @app_name)},
+      %{key: :portfolio_pages_title, name: gettext("Portfolio | %{name}", name: @app_name)},
+      %{key: :screener_pages_title, name: gettext("Screener | %{name}", name: @app_name)},
+      %{key: :transaction_pages_title, name: gettext("Transactions | %{name}", name: @app_name)},
+      %{key: :total_portfolio_title, name: gettext("Total Portfolio")},
+      %{key: :total_portfolio_subtitle, name: gettext("Number of portfolio in your account")},
+      %{
+        key: :total_portfolio_description,
+        name: gettext("Portfolio is a asset you have in your account")
+      },
+      %{key: :total_transaction_title, name: gettext("Total Transactions")},
+      %{
+        key: :total_transaction_subtitle,
+        name: gettext("Number of transactions you already deals")
+      },
+      %{
+        key: :total_transaction_description,
+        name: gettext("Total of transactions you have done")
+      },
+      %{key: :reports_title, name: gettext("Reports")},
+      %{key: :reports_subtitle, name: gettext("Your detailed reports")},
+      %{
+        key: :reports_description,
+        name: gettext("Reports can shows you a lot of detailed history, transactions, and etc")
+      },
       %{key: :epv_value_on_asset, name: gettext("Fair-Value on Asset")},
       %{key: :epv_value_on_income, name: gettext("Fair-Value on Income")},
       %{key: :epv_title, name: gettext("Earning Power Value")},
@@ -517,7 +551,8 @@ defmodule MunchkinWeb.TranslationChannel do
       %{key: :investing, name: gettext("Cashflow from Investing")},
       %{key: :earning_yield, name: gettext("Earning Yield")},
       %{key: :return_on_capital, name: gettext("Return on Capital")},
-      %{key: :net_fixed_asset, name: gettext("Net Fixed Assets")}
+      %{key: :net_fixed_asset, name: gettext("Net Fixed Assets")},
+      %{key: :search, name: gettext("Search")}
     ]
   end
 
@@ -528,6 +563,7 @@ defmodule MunchkinWeb.TranslationChannel do
       %{key: "dcf_abbr", name: gettext("DCF")},
       %{key: "epv_abbr", name: gettext("EPV")},
       %{key: "peg_abbr", name: gettext("PEG")},
+      %{key: "quality_model_abbr", name: gettext("Quality Models")},
       %{key: "altman_abbr", name: gettext("Altman Z-Score")},
       %{key: "beneish_abbr", name: gettext("Beneish")},
       %{key: "bs_accrual_abbr", name: gettext("BS Accrual")},
@@ -562,7 +598,43 @@ defmodule MunchkinWeb.TranslationChannel do
       %{key: "new_shares", name: gettext("No new shares issued")},
       %{key: "operating_efficiency", name: gettext("Operating Efficiency")},
       %{key: "positive_gross_margin", name: gettext("Positive change in gross margin")},
-      %{key: "positive_asset_change", name: gettext("Positive change in asset turnover")}
+      %{key: "positive_asset_change", name: gettext("Positive change in asset turnover")},
+      %{key: "dashboard", name: gettext("Dashboard")},
+      %{key: "welcome", name: gettext("Welcome")},
+      %{key: "home", name: gettext("Overview")},
+      %{key: "portfolio", name: gettext("Portfolio")},
+      %{key: "reports", name: gettext("Reports")},
+      %{key: "screener", name: gettext("Screener")},
+      %{key: "transactions", name: gettext("Transactions")},
+      %{key: "analyze", name: gettext("Analyze")},
+      %{key: "settings", name: gettext("Settings")},
+      %{key: "logout", name: gettext("Logout")}
+    ]
+  end
+
+  defp admin_user_list do
+    [
+      %{key: "users", name: gettext("Users")},
+      %{key: "user_id", name: gettext("User ID")},
+      %{key: "fullname", name: gettext("Fullname")},
+      %{key: "email_and_source", name: gettext("Email (Source)")},
+      %{key: "verified", name: gettext("Verified")},
+      %{key: "not_verified", name: gettext("Not Verified")},
+      %{key: "subscription", name: gettext("Subscription")},
+      %{key: "subscribed", name: gettext("Subscribed")},
+      %{key: "not_subscribed", name: gettext("Not Subscribe")},
+      %{key: "user_information", name: gettext("User Information")},
+      %{key: "real_id", name: gettext("ID")},
+      %{key: "subscription_list", name: gettext("Subscription History")},
+      %{key: "tier", name: gettext("Tier")},
+      %{key: "name", name: gettext("Name")},
+      %{key: "admin_dashboard", name: gettext("Admin")},
+      %{key: "user_detail", name: gettext("User Detail")},
+      %{key: "change_subscription", name: gettext("Change Subscription")},
+      %{key: "token_list", name: gettext("Bounded Tokens")},
+      %{key: "preferred_theme", name: gettext("Preferred Theme")},
+      %{key: "portfolio_calculation_method", name: gettext("Default Calculation Method")},
+      %{key: "overview_tickers", name: gettext("Overview Tickers")}
     ]
   end
 

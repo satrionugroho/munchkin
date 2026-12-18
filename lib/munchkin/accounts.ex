@@ -31,9 +31,10 @@ defmodule Munchkin.Accounts do
         str ->
           email = "%#{str}%"
 
-          from a in User,
+          from(a in User,
             where:
               ilike(a.email, ^email) or ilike(a.firstname, ^email) or ilike(a.lastname, ^email)
+          )
       end
 
     product_query =
@@ -51,11 +52,12 @@ defmodule Munchkin.Accounts do
       )
 
     query =
-      from b in base,
+      from(b in base,
         preload: [subscriptions: ^subscription_query],
         limit: ^limit,
         offset: ^offset,
         order_by: [desc: :id]
+      )
 
     query
     |> Repo.all()
@@ -86,12 +88,20 @@ defmodule Munchkin.Accounts do
 
   def get_user(id, relations) when is_number(id) do
     query =
-      from u in User,
+      from(u in User,
         preload: ^PartialQuery.user_preloader(relations),
         where: u.id == ^id,
         limit: 1
+      )
 
-    Repo.one(query)
+    case Repo.one(query) do
+      %User{} = user ->
+        sub = decide_current_user_subscription(user.subscriptions)
+        Map.put(user, :current_subscription, sub)
+
+      data ->
+        data
+    end
   end
 
   def get_user(id, relations) do
@@ -102,6 +112,13 @@ defmodule Munchkin.Accounts do
       _ -> nil
     end
   end
+
+  defp decide_current_user_subscription([_ | _] = subs) do
+    Enum.sort_by(subs, &[desc: &1.ended_at])
+    |> List.first()
+  end
+
+  defp decide_current_user_subscription(_), do: nil
 
   @doc """
   Gets a single user by email.
@@ -119,10 +136,11 @@ defmodule Munchkin.Accounts do
     sanitized = String.downcase(email)
 
     query =
-      from u in User,
+      from(u in User,
         preload: ^PartialQuery.user_preloader(),
         where: u.email == ^sanitized,
         limit: 1
+      )
 
     Repo.one(query)
   end
@@ -135,11 +153,9 @@ defmodule Munchkin.Accounts do
       data
     else
       {:error, _} = err ->
-        IO.inspect(err)
         err
 
       err ->
-        IO.inspect(err)
         err
     end
   end
@@ -467,7 +483,7 @@ defmodule Munchkin.Accounts do
 
   defp do_create_access_token_with_refresh(tokens, user, source) do
     token_ids = Enum.filter(tokens, &Kernel.is_nil(&1.used_at)) |> Enum.map(& &1.id)
-    query = from t in UserToken, where: t.id in ^token_ids
+    query = from(t in UserToken, where: t.id in ^token_ids)
 
     [_first | delete_tokens] =
       case Enum.chunk_every(tokens, 2) do
@@ -491,7 +507,7 @@ defmodule Munchkin.Accounts do
       |> Enum.map(& &1.id)
       |> case do
         [] -> :ok
-        lst -> Repo.delete_all(from t in UserToken, where: t.id in ^lst)
+        lst -> Repo.delete_all(from(t in UserToken, where: t.id in ^lst))
       end
 
       {:ok, access} =
@@ -561,7 +577,7 @@ defmodule Munchkin.Accounts do
 
       [_first | tokens] ->
         ids = List.flatten(tokens) |> Enum.map(& &1.id)
-        Repo.delete_all(from t in UserToken, where: t.id in ^ids)
+        Repo.delete_all(from(t in UserToken, where: t.id in ^ids))
     end
   end
 
@@ -620,10 +636,10 @@ defmodule Munchkin.Accounts do
 
         str ->
           email = "%#{str}%"
-          from a in Admin, where: ilike(a.email, ^email)
+          from(a in Admin, where: ilike(a.email, ^email))
       end
 
-    query = from b in base, limit: ^limit, offset: ^offset
+    query = from(b in base, limit: ^limit, offset: ^offset)
 
     Repo.all(query)
   end
@@ -646,7 +662,7 @@ defmodule Munchkin.Accounts do
 
   def get_admin_by_email(raw) do
     email = String.downcase(raw)
-    query = from a in Admin, where: a.email == ^email, limit: 1
+    query = from(a in Admin, where: a.email == ^email, limit: 1)
     Repo.one(query)
   end
 
@@ -750,7 +766,7 @@ defmodule Munchkin.Accounts do
   def get_user_realizations(user_id, opts) do
     repo = Keyword.get(opts, :repo, Munchkin.Repo)
 
-    query = from q in Realization, where: q.user_id == ^user_id
+    query = from(q in Realization, where: q.user_id == ^user_id)
     data = repo.all(query)
 
     case Keyword.get(opts, :summary) do

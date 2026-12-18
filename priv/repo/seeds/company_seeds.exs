@@ -1,11 +1,11 @@
 defmodule CompanyMigrator do
   def get_company_data(ticker) do
     Munchkin.Repo.transact(fn ->
-      get_company_info(ticker)
+      # get_company_info(ticker)
       get_company_eod(ticker)
     end)
 
-    get_company_statements(ticker)
+    # get_company_statements(ticker)
 
     :timer.sleep(500)
   end
@@ -49,7 +49,8 @@ defmodule CompanyMigrator do
 
   def migrate() do
     # tickers = ["BBCA", "BBNI", "INKP", "GOTO", "BMRI", "BJTM", "ACES"]
-    tickers = ["INKP", "ACES", "BMRI", "BJTM"]
+    # tickers = ["INKP", "ACES", "BMRI", "BJTM"]
+    tickers = ["BBCA"]
 
     Enum.map(tickers, &get_company_data/1)
   end

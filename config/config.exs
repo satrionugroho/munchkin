@@ -76,25 +76,19 @@ config :munchkin, MunchkinWeb.Mailers,
   sender_email: "noreply@application.com",
   sender_name: "Noreply"
 
-config :munchkin, Munchkin, name: "app"
+config :munchkin, Munchkin,
+  name: "Munchkin",
+  user_token_key: "_token_user",
+  admin_token_key: "_token_admin",
+  user_session_key: "_current_user",
+  admin_session_key: "_current_admin"
 
 config :munchkin, Munchkin.Integrations.Payment, engine: Munchkin.ThirdParty.XenditMock
 
 config :swoosh, :api_client, Swoosh.ApiClient.Req
 
-config :pythonx, :uv_init,
-  pyproject_toml: """
-  [project]
-  name = "munchkin"
-  version = "0.0.0"
-  requires-python = "==3.12.*"
-  dependencies = [
-    "numpy>=2.3",
-    "scipy>=1.15.3"
-  ]
-  """
-
 config :nx, :default_backend, EXLA.Backend
+config :nx, :default_defn_options, compiler: EXLA, client: :host
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

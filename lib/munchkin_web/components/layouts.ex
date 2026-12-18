@@ -9,7 +9,7 @@ defmodule MunchkinWeb.Layouts do
   # The default root.html.heex file contains the HTML
   # skeleton of your application, namely HTML headers
   # and other static content.
-  embed_templates "layouts/*"
+  embed_templates("layouts/*")
 
   @doc """
   Renders your app layout.
@@ -25,13 +25,14 @@ defmodule MunchkinWeb.Layouts do
       </Layouts.app>
 
   """
-  attr :flash, :map, required: true, doc: "the map of flash messages"
+  attr(:flash, :map, required: true, doc: "the map of flash messages")
 
-  attr :current_scope, :map,
+  attr(:current_scope, :map,
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
+  )
 
-  slot :inner_block, required: true
+  slot(:inner_block, required: true)
 
   def app(assigns) do
     ~H"""
@@ -79,8 +80,8 @@ defmodule MunchkinWeb.Layouts do
 
       <.flash_group flash={@flash} />
   """
-  attr :flash, :map, required: true, doc: "the map of flash messages"
-  attr :id, :string, default: "flash-group", doc: "the optional id of flash container"
+  attr(:flash, :map, required: true, doc: "the map of flash messages")
+  attr(:id, :string, default: "flash-group", doc: "the optional id of flash container")
 
   def flash_group(assigns) do
     ~H"""
@@ -149,100 +150,6 @@ defmodule MunchkinWeb.Layouts do
         <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
       </button>
     </div>
-    """
-  end
-
-  def sidebar_item(assigns) do
-    ~H"""
-    <li>
-      <.link href={@href} class="py-4 px-5" data-id="sidebar-items">
-        <.icon :if={Map.get(assigns, :icon)} name={@icon} class="size-5" />
-        <span>{@title}</span>
-      </.link>
-    </li>
-    """
-  end
-
-  attr :id, :string, required: true
-  attr :title, :string
-  attr :subtitle, :string
-  attr :close_button, :boolean, default: true
-  attr :button_class, :string, default: "btn btn-primary"
-  attr :width, :string, default: "w-11/12"
-
-  slot :button_title, required: true
-  slot :inner_block
-
-  def modal(assigns) do
-    ~H"""
-    <div id={"#{@id}_container"}>
-      <button class={@button_class} onclick={"#{@id}.showModal()"}>
-        <div :if={@button_title != []}>
-          {render_slot(@button_title)}
-        </div>
-      </button>
-      <.plain_modal
-        id={@id}
-        title={@title}
-        subtitle={@subtitle}
-        close_button={@close_button}
-        width={@width}
-      >
-        {render_slot(@inner_block)}
-      </.plain_modal>
-    </div>
-    """
-  end
-
-  attr :id, :string, required: true
-  attr :title, :string
-  attr :subtitle, :string
-  attr :close_button, :boolean, default: true
-  attr :close_action, :string, default: ""
-  attr :open, :boolean, default: false
-  attr :width, :string, default: "w-11/12"
-
-  slot :inner_block
-
-  def plain_modal(assigns) do
-    ~H"""
-    <dialog id={@id} open={@open} class="modal">
-      <div class={"modal-box #{@width} max-w-5xl z-10"}>
-        <div>
-          <div :if={Map.get(assigns, :title)} class="mb-2">
-            <h1 class="text-lg font-bold">{@title}</h1>
-            <span :if={Map.get(assigns, :subtitle)} class="text-md italic">{@subtitle}</span>
-          </div>
-          <.modal_close id={@id} show={@close_button} action={@close_action} />
-        </div>
-        <div class="w-full">{render_slot(@inner_block)}</div>
-      </div>
-    </dialog>
-    """
-  end
-
-  attr :show, :boolean, default: true
-  attr :id, :string, required: true
-  attr :action, :string
-
-  defp modal_close(assigns) do
-    ~H"""
-    <form :if={@show && @action == ""} method="dialog" class="absolute right-2 top-2">
-      <button class="btn btn-sm btn-circle btn-ghost" id={"#{@id}-close"}>
-        <.icon name="hero-x-mark" />
-      </button>
-    </form>
-
-    <form
-      :if={@show && @action != ""}
-      method="dialog"
-      phx-submit={@action}
-      class="absolute right-2 top-2"
-    >
-      <button class="btn btn-sm btn-circle btn-ghost" id={"#{@id}-close"}>
-        <.icon name="hero-x-mark" />
-      </button>
-    </form>
     """
   end
 end

@@ -8,4 +8,14 @@ defmodule MunchkinWeb.EndUser.HomeController do
       render(conn, :index, ticker_symbols: ticker_symbols)
     end
   end
+
+  def logout(conn, _params) do
+    conn
+    |> configure_session(drop: true)
+    |> redirect(to: ~p"/")
+  end
+
+  def bench(conn, params) do
+    render(conn, :bench)
+  end
 end

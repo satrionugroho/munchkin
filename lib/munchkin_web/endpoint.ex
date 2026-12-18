@@ -21,6 +21,11 @@ defmodule MunchkinWeb.Endpoint do
     longpoll: false
   )
 
+  socket("/admin_socket", MunchkinWeb.AdminSocket,
+    websocket: [connect_info: [session: @session_options], compress: true],
+    longpoll: false
+  )
+
   # Serve at "/" the static files from "priv/static" directory.
   #
   # When code reloading is disabled (e.g., in production),

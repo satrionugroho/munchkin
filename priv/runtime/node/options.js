@@ -1,4 +1,4 @@
-const { chromium, webkit, firefox } = require('playwright');
+const { chromium, webkit, firefox } = require('playwright-extra');
 
 const baseHTTPHeaders = {
   'Accept-Language': 'en-US,en;q=0.9',
@@ -7,19 +7,29 @@ const baseHTTPHeaders = {
   'Upgrade-Insecure-Requests': '1',
 };
 
-const getBrowser = async (type) => {
+const stealth = require('puppeteer-extra-plugin-stealth')()
+
+const useStealth = async (browser, activated, headless) => {
+  const opts = headless ? { headless: true } : {}
+
+  if (activated) {
+    browser.use(stealth)
+    return browser.launch(opts)
+  } else {
+    return browser.launch(opts)
+  }
+}
+
+const getBrowser = async (type, stealth = true, headless = true) => {
   switch (type) {
     case 'webkit':
-      return webkit.launch()
-      break;
+      return useStealth(webkit, stealth, headless)
 
     case 'firefox':
-      return firefox.launch()
-      break;
+      return useStealth(firefox, stealth, headless)
 
     default:
-      return chromium.launch()
-      break;
+      return useStealth(chromium, stealth, headless)
   }
 }
 

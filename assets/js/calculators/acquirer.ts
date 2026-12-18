@@ -21,11 +21,13 @@ export default class AcquirerMultiple extends Calculator {
   }
 
   override calculate(): CalculationResult {
+    const input = this.calculate_model_input()
     const score = this.calculate_model_score()
     const evaluation = this.calculate_evaluation(score)
 
     return {
       score,
+      input,
       evaluation,
       types: {
         ev_ebit: 'currency',
@@ -91,6 +93,15 @@ export default class AcquirerMultiple extends Calculator {
   }
 
   private calculate_model_score(): AcquirerMultipleModelScore[] {
+    return this.raw_data.map((d: AcquirerMultipleModelData) => {
+      return {
+        ev_ebit: d.ev_ebit,
+        period: d.period
+      }
+    })
+  }
+
+  private calculate_model_input(): AcquirerMultipleModelScore[] {
     return this.raw_data.map((d: AcquirerMultipleModelData) => {
       return {
         ev_ebit: d.ev_ebit,

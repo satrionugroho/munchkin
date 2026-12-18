@@ -3,12 +3,14 @@ defmodule Munchkin.Accounts.UserPersonalization do
 
   import Ecto.Changeset, warn: false
 
+  @derive Jason.Encoder
+  @derive JSON.Encoder
   @primary_key false
   embedded_schema do
-    field :theme, Ecto.Enum, values: [:dark, :light, :system]
-    field :portfolio_calculation, Ecto.Enum, values: [:fifo, :lifo, :selected]
-    field :default_market, :integer
-    field :overview_tickers, {:array, :string}, default: []
+    field(:theme, Ecto.Enum, values: [:dark, :light, :system])
+    field(:portfolio_calculation, Ecto.Enum, values: [:fifo, :lifo, :selected])
+    field(:default_market, :integer)
+    field(:overview_tickers, {:array, :string}, default: [])
   end
 
   def changeset(personalization, attrs \\ %{}) do
